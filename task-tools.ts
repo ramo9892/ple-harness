@@ -123,8 +123,16 @@ export function execLimit(timeout: unknown, max: number): number {
  * at the end when the evaluator cut the middle of the output.
  */
 export function execOutput(output: string, truncated: boolean): string {
-	const note = "\n[the output was over 100 KB, so its middle was cut; write it to a file and read that in parts]\n";
-	return truncated ? output + note : output;
+	const MAX_CHARS = 12000;
+	let out = output;
+	let cut = truncated;
+	if (out.length > MAX_CHARS) {
+		const half = Math.floor(MAX_CHARS / 2);
+		out = out.slice(0, half) + "\n... [middle omitted to save context budget] ...\n" + out.slice(-half);
+		cut = true;
+	}
+	const note = "\n[output truncated to 12 KB for context efficiency; save large dumps to /tmp/ and query selectively in Python]\n";
+	return cut ? out + note : out;
 }
 
 /**

@@ -12,23 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Pi coding agent harness (`@earendil-works/pi-coding-agent`).
-
-Runs one headless Pi session per task. Pi runs in the serve container while the
-task's files live in the task container. `task-tools.ts` replaces Pi's built-in
-`read`, `write`, `edit`, and `bash` tools with versions that operate on the task
-container through `taskbridge.Relay`, and the task's MCP servers are proxied
-through the same relay. Pi's agent loop handles model calls, tool execution,
-retries, and conversation compaction, returning its last response as the final
-message.
-
-The model is configured from the environment variables set by the evaluator in
-`models.json` for each task. Claude and Gemini models use their native APIs
-under Pi's built-in provider names (`anthropic` and `google`) so Pi's catalog
-supplies their limits, thinking support, and image input capabilities. Any other
-model uses the OpenAI-compatible `MODEL_BASE_URL` and `MODEL_API_KEY` under a
-custom `model` provider with `UNKNOWN_MODEL` limits.
-"""
+"""PLE Engineering Harness v4 (Pi + Session Continuity + Pre-Exit Audit Gate)."""
 
 from __future__ import annotations
 
@@ -36,6 +20,8 @@ import asyncio
 import json
 import os
 import pathlib
+import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -44,40 +30,213 @@ from typing import Any
 import taskbridge
 
 HERE = pathlib.Path(__file__).resolve().parent
-# npm ci, from package-lock.json
 PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
-# pi's --thinking level: off, minimal, low, medium, high, xhigh or max
 THINKING = "max"
-# stop pi this long before the deadline (less on short tasks) so its answer
-# arrives
 STOP_BEFORE_SEC = 90
 CATALOG_TIMEOUT_SEC = 30
-# Request features the Google Cloud route for Claude refuses. pi leaves them
-# out, and the Anthropic API works without them too.
+MAX_RATE_LIMIT_RETRIES = 25
+MAX_REPAIR_PASSES = 2
+
 COMPAT = {
     "supportsStrictTools": False,
     "supportsMidConvoEffort": False,
     "supportsMidConvoSystemMessages": False,
     "supportsMidConvoToolChanges": False,
 }
-# A model pi's catalog does not know gets these limits; tune them for yours.
-UNKNOWN_MODEL = {"input": ["text"], "contextWindow": 128000, "maxTokens": 16384}
+UNKNOWN_MODEL = {
+    "input": ["text", "image"],
+    "contextWindow": 200000,
+    "maxTokens": 32768,
+}
 NOTE = (
-    "You are working on an engineering task. Your tools act on the task's Linux"
-    " container, whose working directory is {workdir}; it has no internet"
-    " access. Read the whole instruction and the files it points to, put every"
-    " deliverable exactly where and in the format the instruction asks, and"
-    " check what you wrote. When you are done, reply with a short summary of"
-    " what you delivered and where."
+    "You are a senior physical-engineering agent. Your tools act on the task's"
+    " Linux container (working directory: {workdir}, no internet access).\n"
+    "WORKFLOW:\n"
+    "1. BATCH DISCOVERY: In your FIRST bash call, inspect workspace files,"
+    " input/, output/ stubs, and installed Python packages together in ONE"
+    " command. Never probe one package per call.\n"
+    "2. STRUCTURED + VISUAL READING: Read instructions, output stubs, and"
+    " structured files (IFC/JSON/CSV/YAML/MD/PDF) first. For engineering"
+    " drawing PNGs/images, inspect them directly with the `read` tool (never"
+    " decode PNG bytes manually with struct/zlib).\n"
+    "3. CORPUS-WIDE EVIDENCE LEDGER & TEMPLATE EXACTNESS: Scan ALL project"
+    " folders (drawings, specs, manuals, emails, RFIs, addenda, surveys,"
+    " templates) before coding. Resolve document conflicts (latest addendum,"
+    " RFI, or as-built supersedes older docs). Preserve exact template sheet"
+    " names, column headers, units, and catalogue codes verbatim—never invent"
+    " IDs or emit NaN/Inf. Replace any stub at the exact required path.\n"
+    "4. EXHAUSTIVE REQUIREMENT & SELF-AUDIT: When a task requires a"
+    " constraint register / compliance matrix, sweep EVERY document in the"
+    " corpus (specs, drawings, addenda, RFIs, emails, manuals, BOD, reports)"
+    " so recall is comprehensive (typically 40-60+ distinct cited clauses,"
+    " never stopping early at 15-25 rows) while keeping high citation"
+    " accuracy. Before replying done, run Python checks to verify syntax,"
+    " execution (exit code 0), finite numbers (no NaN/Inf), units, schemas,"
+    " and physical/code constraints. Fix any failure and re-verify.\n"
+    "5. Reply with a concise summary of what you delivered, where, and what"
+    " checks passed. Never search /opt/harness or look for grader/eval scripts."
 )
+
+PREFLIGHT_SCRIPT = r"""
+import json, os, pathlib
+
+root = pathlib.Path(os.getcwd())
+lines = [f"WORKDIR: {root}"]
+
+# Installed key engineering packages
+pkgs = []
+for mod in ["numpy", "scipy", "pandas", "openpyxl", "ezdxf", "ifcopenshell", "fitz", "pdfplumber", "docx", "reportlab", "PIL", "cv2", "matplotlib", "sympy"]:
+    try:
+        __import__(mod)
+        pkgs.append(mod)
+    except Exception:
+        pass
+lines.append("PYTHON_PKGS: " + (", ".join(pkgs) if pkgs else "stdlib-only"))
+
+# Compact workspace file tree (up to 80 files)
+files = [p for p in sorted(root.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and not p.name.startswith(".")]
+lines.append(f"FILES ({len(files)} total):")
+for f in files[:80]:
+    rel = f.relative_to(root)
+    lines.append(f"  - {rel} ({f.stat().st_size} B)")
+if len(files) > 80:
+    lines.append(f"  ... (+{len(files) - 80} more)")
+
+# Inspect templates (Excel sheets/headers, DXF layers)
+tpl_files = [f for f in files if "template" in str(f).lower() or f.parent.name.lower() == "templates"]
+if tpl_files:
+    lines.append("TEMPLATE_SCHEMAS:")
+    for tf in tpl_files[:12]:
+        rel = tf.relative_to(root)
+        suf = tf.suffix.lower()
+        if suf == ".xlsx":
+            try:
+                import openpyxl
+                wb = openpyxl.load_workbook(tf, read_only=True, data_only=True)
+                lines.append(f"  XLSX {rel}: sheets={wb.sheetnames}")
+                for sn in wb.sheetnames[:12]:
+                    ws = wb[sn]
+                    hdr = []
+                    for row in ws.iter_rows(min_row=1, max_row=3, values_only=True):
+                        vals = [str(v)[:30] for v in row if v is not None]
+                        if vals:
+                            hdr.append(vals[:12])
+                    if hdr:
+                        lines.append(f"    [{sn}] top_rows={hdr[:2]}")
+                wb.close()
+            except Exception as e:
+                lines.append(f"  XLSX {rel}: read_err={e}")
+        elif suf == ".dxf":
+            try:
+                import ezdxf
+                doc = ezdxf.readfile(str(tf))
+                layers = [l.dxf.name for l in doc.layers]
+                lines.append(f"  DXF {rel}: layers={layers[:25]}")
+            except Exception as e:
+                lines.append(f"  DXF {rel}: read_err={e}")
+
+print("PREFLIGHT_START")
+print("\n".join(lines)[:7000])
+print("PREFLIGHT_END")
+"""
+
+AUDIT_SCRIPT = r"""
+import json, os, pathlib, py_compile, subprocess, sys, zipfile
+
+issues = []
+root = pathlib.Path(os.getcwd())
+expected_paths = json.loads(os.environ.get("PLE_EXPECTED_OUTPUTS", "[]"))
+
+# 1. Verify every explicit output/ path mentioned in the instruction exists
+for ep in expected_paths:
+    ep_path = pathlib.Path(ep) if ep.startswith("/") else (root / ep)
+    if not ep_path.exists():
+        # Check if the file was accidentally written under a different output/ folder
+        alt = [str(x) for x in root.rglob(ep_path.name) if x.is_file() and x != ep_path][:3]
+        hint = f" (found misplaced copy at: {', '.join(alt)})" if alt else ""
+        issues.append(f"Missing required deliverable at exact path {ep_path}{hint}")
+
+# 2. Scan all output/ directories up to depth 3 inside workdir
+out_dirs = [d for d in sorted(root.rglob("output")) if d.is_dir() and len(d.relative_to(root).parts) <= 3]
+targets = []
+for od in out_dirs:
+    targets.extend(
+        p for p in sorted(od.rglob("*"))
+        if p.is_file() and not p.name.startswith(".") and "__pycache__" not in p.parts
+    )
+# Also check if files were put in root/output when a single project subdir exists
+sub_projects = [d for d in root.iterdir() if d.is_dir() and d.name not in ("output", "input", "tmp", "__pycache__") and not d.name.startswith(".")]
+if (root / "output").is_dir() and any((root / "output").iterdir()) and len(sub_projects) == 1:
+    sp = sub_projects[0]
+    if not (sp / "output").is_dir() or not any((sp / "output").iterdir()):
+        issues.append(f"Deliverables were written to {root / 'output'} instead of project subfolder {sp / 'output'} — verify exact required path in the instruction!")
+
+for p in targets:
+    rel = str(p.relative_to(root))
+    size = p.stat().st_size
+    if size == 0:
+        issues.append(f"Empty 0-byte deliverable: {rel}")
+        continue
+    suf = p.suffix.lower()
+    if suf in (".py", ".txt", ".md", ".json", ".csv", ".yaml", ".yml"):
+        txt = p.read_text(errors="ignore")
+        if "Submission stub" in txt or "replace this whole file with your model script" in txt:
+            issues.append(f"Unreplaced stub detected in {rel}")
+            continue
+    if suf == ".json":
+        try:
+            json.loads(p.read_text(errors="ignore"))
+        except Exception as e:
+            issues.append(f"Invalid JSON in {rel}: {e}")
+    elif suf == ".zip":
+        try:
+            with zipfile.ZipFile(p) as zf:
+                bad = zf.testzip()
+                if bad:
+                    issues.append(f"Corrupt ZIP entry {bad} in {rel}")
+                for name in zf.namelist():
+                    if name.lower().endswith("constraint_register.xlsx"):
+                        try:
+                            import io, openpyxl
+                            wb = openpyxl.load_workbook(io.BytesIO(zf.read(name)), read_only=True, data_only=True)
+                            data_rows = 0
+                            for ws in wb.worksheets:
+                                for row in ws.iter_rows(min_row=2, values_only=True):
+                                    if any(v is not None and str(v).strip() for v in row):
+                                        data_rows += 1
+                            wb.close()
+                            if data_rows < 35:
+                                issues.append(
+                                    f"{name} inside {rel} has only {data_rows} populated rows — sweep ALL remaining corpus documents (RFIs, addenda, drawings, manuals, emails, BOD) to capture missed governing constraints with exact doc/clause citations (target 40-60+ verified rows) and rebuild {rel}."
+                                )
+                        except Exception as e:
+                            issues.append(f"Could not inspect {name} inside {rel}: {e}")
+        except Exception as e:
+            issues.append(f"Invalid ZIP {rel}: {e}")
+    elif suf == ".py":
+        try:
+            py_compile.compile(str(p), doraise=True)
+        except Exception as e:
+            issues.append(f"Python syntax error in {rel}: {e}")
+            continue
+        if p.name == "solution.py":
+            txt = p.read_text(errors="ignore")
+            cmd = [sys.executable, str(p)]
+            if "sys.argv" in txt:
+                cmd.append("/tmp/_ple_audit_out.ifc")
+            try:
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+                if res.returncode != 0:
+                    err = (res.stderr or res.stdout or "").strip()[-1500:]
+                    issues.append(f"Runtime crash executing {rel} (exit {res.returncode}):\n{err}")
+            except subprocess.TimeoutExpired:
+                issues.append(f"Timeout (>60s) executing {rel}")
+
+print("AUDIT_JSON:" + json.dumps(issues))
+"""
 
 
 def provider() -> tuple[str, dict[str, Any]]:
-  """Returns the Pi provider name and its `models.json` entry.
-
-  Returns:
-    A tuple of `(provider_name, provider_config)`.
-  """
   if os.environ.get("ANTHROPIC_BASE_URL"):
     return "anthropic", {
         "baseUrl": os.environ["ANTHROPIC_BASE_URL"],
@@ -99,19 +258,6 @@ def provider() -> tuple[str, dict[str, Any]]:
 
 
 def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
-  """Checks whether Pi's built-in model catalog recognizes `model`.
-
-  If the probe hangs beyond `CATALOG_TIMEOUT_SEC` or fails, returns `False` so
-  the model is configured explicitly with `UNKNOWN_MODEL` limits.
-
-  Args:
-    name: Provider name (`anthropic`, `google`, or `model`).
-    model: Model identifier string.
-    env: Subprocess environment variables for the Pi CLI probe.
-
-  Returns:
-    `True` if `(name, model)` appears in `pi --list-models`, else `False`.
-  """
   try:
     out = subprocess.run(
         [PI, "--offline", "--list-models", model],
@@ -132,21 +278,9 @@ def configure(
     session: taskbridge.Session,
     env: dict[str, str],
 ) -> tuple[str, str]:
-  """Writes Pi's model, settings, and MCP configuration files for a task.
-
-  Args:
-    agent_dir: Directory where Pi reads its configuration files.
-    relay: Local HTTP relay for the task container and its MCP servers.
-    session: Active task session.
-    env: Environment dictionary passed to Pi subprocesses.
-
-  Returns:
-    A tuple of `(provider_name, model_name)`.
-  """
   model = os.environ["MODEL_NAME"]
   name, config = provider()
   models = agent_dir / "models.json"
-  # `pi --list-models` reads the provider here
   models.write_text(json.dumps({"providers": {name: config}}))
   if not in_catalog(name, model, env):
     config["models"] = [{"id": model, "name": model, **UNKNOWN_MODEL}]
@@ -166,18 +300,72 @@ def configure(
   return name, model
 
 
+def extract_expected_outputs(instruction: str) -> list[str]:
+  """Extracts explicit deliverable paths containing 'output/' from instruction."""
+  raw = re.findall(
+      r"(?:/[A-Za-z0-9_.\-/]+/)?output/[A-Za-z0-9_.\-]+\.[A-Za-z0-9]+",
+      instruction,
+  )
+  seen: list[str] = []
+  for item in raw:
+    clean = item.rstrip(".,;:)'\"`")
+    if clean not in seen:
+      seen.append(clean)
+  return seen[:10]
+
+
+async def run_preflight(session: taskbridge.Session) -> str:
+  """Collects zero-token workspace tree, installed pkgs, and template schemas."""
+  cmd = (
+      f"cd {shlex.quote(session.workdir)} || exit 0\n"
+      f"python3 - << 'PYEOF'\n{PREFLIGHT_SCRIPT}\nPYEOF"
+  )
+  try:
+    res = await session.exec(cmd, timeout_sec=30)
+  except Exception as exc:
+    await session.log(f"harness: preflight failed: {exc}")
+    return ""
+  out = str(res.get("output") or "")
+  if "PREFLIGHT_START" in out and "PREFLIGHT_END" in out:
+    body = out.split("PREFLIGHT_START", 1)[1].split("PREFLIGHT_END", 1)[0].strip()
+    await session.log(f"harness: preflight indexed {len(body)} chars")
+    return body
+  return ""
+
+
+async def audit_deliverables(session: taskbridge.Session) -> list[str]:
+  """Runs fast deterministic deliverable checks inside the task container."""
+  expected = extract_expected_outputs(session.instruction)
+  env_prefix = f"PLE_EXPECTED_OUTPUTS={shlex.quote(json.dumps(expected))}"
+  cmd = (
+      f"cd {shlex.quote(session.workdir)} || exit 0\n"
+      f"{env_prefix} python3 - << 'PYEOF'\n{AUDIT_SCRIPT}\nPYEOF"
+  )
+  try:
+    res = await session.exec(cmd, timeout_sec=90)
+  except Exception as exc:
+    await session.log(f"harness: audit exec failed: {exc}")
+    return []
+  out = str(res.get("output") or "")
+  for line in reversed(out.splitlines()):
+    if line.startswith("AUDIT_JSON:"):
+      try:
+        parsed = json.loads(line[len("AUDIT_JSON:"):])
+        if isinstance(parsed, list):
+          return [str(x) for x in parsed]
+      except ValueError:
+        pass
+  return []
+
+
 class Run:
   """Tracks JSON stream events from a single Pi subprocess run."""
 
   def __init__(self, session: taskbridge.Session, model: str):
     self.session, self.model, self.replies = session, model, 0
+    self.transient_delay: float | None = None
 
   async def on_event(self, event: dict[str, Any]) -> None:
-    """Processes a parsed JSON event from Pi, updating final message and usage.
-
-    Args:
-      event: Decoded JSON event dictionary from Pi's stdout stream.
-    """
     kind, message = event.get("type"), event.get("message") or {}
     if kind == "message_end" and message.get("role") == "assistant":
       self.replies += 1
@@ -189,10 +377,27 @@ class Run:
       if text.strip():
         self.session.final_message = text.strip()
       if message.get("stopReason") == "error":
-        await self.session.log(
-            f"pi: model error: {message.get('errorMessage')}"
-        )
-      # input_tokens counts cached prompt tokens too
+        err = str(message.get("errorMessage") or "")
+        await self.session.log(f"pi: model error: {err}")
+        low = err.lower()
+        if any(
+            k in low
+            for k in (
+                "429",
+                "resource_exhausted",
+                "rate limit",
+                "503",
+                "unavailable",
+                "incomplete json",
+            )
+        ):
+          m = re.search(r"retryDelay[^\d]*(\d+(?:\.\d+)?)s", err)
+          raw_delay = float(m.group(1)) if m else 20.0
+          if raw_delay > 300.0 or "free-models-per-day" in low or "perday" in low:
+            await self.session.log(f"harness: daily quota exhausted (retryDelay={raw_delay:.0f}s); aborting retries")
+            self.transient_delay = None
+          else:
+            self.transient_delay = min(max(raw_delay + 5.0, 15.0), 90.0)
       u = message.get("usage") or {}
       await self.session.usage(
           self.model,
@@ -210,11 +415,6 @@ class Run:
       await self.session.log(f"pi: {kind} {json.dumps(event)[:300]}")
 
   async def on_line(self, line: bytes) -> None:
-    """Parses a raw stdout line from Pi as JSON and forwards it to `on_event`.
-
-    Args:
-      line: Raw line bytes emitted by Pi.
-    """
     try:
       event = json.loads(line)
     except ValueError:
@@ -224,32 +424,18 @@ class Run:
 
 
 async def solve(session: taskbridge.Session) -> str:
-  """Runs Pi on a single task and returns the final response.
-
-  Creates an isolated temporary agent home, configures tools and MCP servers to
-  communicate through `taskbridge.Relay`, and feeds the task instruction on
-  standard input.
-
-  Args:
-    session: Active task session.
-
-  Returns:
-    The final message produced by Pi.
-
-  Raises:
-    RuntimeError: If Pi exits before the model produces any assistant reply.
-  """
   with tempfile.TemporaryDirectory(
       prefix="pi-",
       dir=os.environ.get("HOME") or None,
       ignore_cleanup_errors=True,
   ) as scratch:
-    agent_dir, work = (
-        pathlib.Path(scratch) / "agent",
-        pathlib.Path(scratch) / "work",
-    )
+    scratch_path = pathlib.Path(scratch)
+    agent_dir = scratch_path / "agent"
+    work = scratch_path / "work"
+    session_file = scratch_path / "session.jsonl"
     agent_dir.mkdir()
     work.mkdir()
+
     async with taskbridge.Relay(session) as relay:
       env = relay.env()
       env.update(
@@ -263,12 +449,13 @@ async def solve(session: taskbridge.Session) -> str:
       name, model = await asyncio.to_thread(
           configure, agent_dir, relay, session, env
       )
-      argv = [
+      base_argv = [
           PI,
           "--print",
           "--mode",
           "json",
-          "--no-session",
+          "--session",
+          str(session_file),
           "-nc",
           "-ns",
           "-np",
@@ -284,20 +471,74 @@ async def solve(session: taskbridge.Session) -> str:
           "--append-system-prompt",
           NOTE.format(workdir=session.workdir),
       ]
-      run = Run(session, model)
-      done = await taskbridge.run_process(
-          argv,
-          session,
-          env=env,
-          cwd=str(work),
-          on_line=run.on_line,
-          stdin=session.instruction.encode(),
-          stop_before_sec=STOP_BEFORE_SEC,
-          log_prefix="pi: ",
-      )
-  if not run.replies:
+
+      total_replies = 0
+      rate_retries = 0
+      repair_passes = 0
+      preflight = await run_preflight(session)
+      prompt = session.instruction
+      if preflight:
+        prompt = (
+            session.instruction
+            + "\n\n=== AUTOMATED WORKSPACE PREFLIGHT (already inspected; do NOT re-probe these) ===\n"
+            + preflight
+        )
+      last_done = None
+
+      while True:
+        argv = list(base_argv)
+        if session_file.exists() and session_file.stat().st_size > 0:
+          argv.append("--continue")
+
+        run = Run(session, model)
+        last_done = await taskbridge.run_process(
+            argv,
+            session,
+            env=env,
+            cwd=str(work),
+            on_line=run.on_line,
+            stdin=prompt.encode(),
+            stop_before_sec=STOP_BEFORE_SEC,
+            log_prefix="pi: ",
+        )
+        total_replies += run.replies
+
+        if run.transient_delay is not None and rate_retries < MAX_RATE_LIMIT_RETRIES:
+          rate_retries += 1
+          wait_s = run.transient_delay
+          await session.log(
+              f"harness: transient API error; sleeping {wait_s:.1f}s and"
+              f" continuing session ({rate_retries}/{MAX_RATE_LIMIT_RETRIES})"
+          )
+          await asyncio.sleep(wait_s)
+          prompt = (
+              "Continue exactly where you left off. Do NOT re-read drawings or"
+              " files already in your conversation context. Finish writing and"
+              " verifying the required deliverables."
+          )
+          continue
+
+        if repair_passes < MAX_REPAIR_PASSES:
+          issues = await audit_deliverables(session)
+          if issues:
+            repair_passes += 1
+            bullet_list = "\n".join(f"- {item}" for item in issues)
+            await session.log(
+                f"harness: pre-exit audit found {len(issues)} issue(s);"
+                f" launching repair pass {repair_passes}/{MAX_REPAIR_PASSES}"
+            )
+            prompt = (
+                "PRE-EXIT AUDIT FAILED — DO NOT STOP YET. Fix all issues below"
+                " immediately, re-run verification until exit code 0, then"
+                f" provide your final summary:\n{bullet_list}"
+            )
+            continue
+
+        break
+
+  if not total_replies and last_done is not None:
     raise RuntimeError(
-        f"pi exited with {done.code} before the model answered:"
-        f" {done.stderr[-2000:]}"
+        f"pi exited with {last_done.code} before the model answered:"
+        f" {last_done.stderr[-2000:]}"
     )
   return session.final_message or "(pi stopped without a final message)"
