@@ -70,7 +70,10 @@ NOTE = (
     " corpus (specs, drawings, addenda, RFIs, emails, manuals, BOD, reports)"
     " so recall is comprehensive (typically 40-60+ distinct cited clauses,"
     " never stopping early at 15-25 rows) while keeping high citation"
-    " accuracy. Before replying done, run Python checks to verify syntax,"
+    " accuracy. Optimize design cost/material within governing constraints"
+    " (using project unit-price/cost schedules when provided), and exclude"
+    " out-of-scope or superseded memos from the register. Before replying"
+    " done, run Python checks to verify syntax,"
     " execution (exit code 0), finite numbers (no NaN/Inf), units, schemas,"
     " and physical/code constraints. Fix any failure and re-verify.\n"
     "5. Reply with a concise summary of what you delivered, where, and what"
@@ -101,6 +104,12 @@ for f in files[:80]:
     lines.append(f"  - {rel} ({f.stat().st_size} B)")
 if len(files) > 80:
     lines.append(f"  ... (+{len(files) - 80} more)")
+prio_kw = ("addend", "rfi", "memo", "email", "cost", "price", "bid", "spec", "bod", "change", "geotech", "survey", "schedule")
+prio = [f for f in files if any(k in str(f).lower() for k in prio_kw)]
+if prio:
+    lines.append(f"HIGH_PRIORITY_DOCS ({len(prio)}):")
+    for pf in prio[:35]:
+        lines.append(f"  * {pf.relative_to(root)} ({pf.stat().st_size} B)")
 
 # Inspect templates (Excel sheets/headers, DXF layers)
 tpl_files = [f for f in files if "template" in str(f).lower() or f.parent.name.lower() == "templates"]
@@ -311,7 +320,9 @@ def extract_expected_outputs(instruction: str) -> list[str]:
     clean = item.rstrip(".,;:)'\"`")
     if clean not in seen:
       seen.append(clean)
-  return seen[:10]
+  abs_names = {os.path.basename(p) for p in seen if p.startswith("/")}
+  dedup = [p for p in seen if p.startswith("/") or os.path.basename(p) not in abs_names]
+  return dedup[:10]
 
 
 async def run_preflight(session: taskbridge.Session) -> str:
