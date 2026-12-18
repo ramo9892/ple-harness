@@ -34,7 +34,7 @@ PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
 THINKING = "max"
 STOP_BEFORE_SEC = 90
 CATALOG_TIMEOUT_SEC = 30
-MAX_RATE_LIMIT_RETRIES = 25
+MAX_RATE_LIMIT_RETRIES = 40
 MAX_REPAIR_PASSES = 2
 
 COMPAT = {
@@ -408,7 +408,7 @@ class Run:
             await self.session.log(f"harness: daily quota exhausted (retryDelay={raw_delay:.0f}s); aborting retries")
             self.transient_delay = None
           else:
-            self.transient_delay = min(max(raw_delay + 5.0, 15.0), 90.0)
+            self.transient_delay = min(max(raw_delay + 12.0, 35.0), 95.0)
       u = message.get("usage") or {}
       await self.session.usage(
           self.model,
