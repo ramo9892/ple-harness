@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-19T10:45:57Z",
+  "created": "2026-12-19T13:04:30Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "363da68c591e8522e39a3e930ddece5158160302",
+    "commit": "dbd64356b3c6381a9c308d7598328c88a93b25c5",
     "dirty": false
   },
   "tasks": {
@@ -370,20 +370,6 @@
       "deleted": [],
       "skipped": []
     },
-    "cooling-water-flush-plan": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261217-172545",
-      "trial": "cooling-water-flush-plan__op2VbWQ",
-      "ended": "ok",
-      "reward": 0.111111,
-      "tree": "949bc5a4acbbcf82de2e3e61322316496c7d1b788b769279c323c0b07394bc25",
-      "files": {
-        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "954052cabffc1dbb1d07da557487950f35910e4e"
-      },
-      "final_message": "baba95046336f6fe6e63c7d61dacb3d997b9536a",
-      "deleted": [],
-      "skipped": []
-    },
     "seismic-diaphragm-shear": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261217-172545",
@@ -395,20 +381,6 @@
         "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "909be4f91df0654c9da8f5e25d8e4f9230318dba"
       },
       "final_message": "4b4c0c6925363119ce535e1439255d65ca37bc26",
-      "deleted": [],
-      "skipped": []
-    },
-    "roof-deck-design": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261218-135713",
-      "trial": "roof-deck-design__ryHPPgB",
-      "ended": "ok",
-      "reward": 0.1,
-      "tree": "956ff47764f05aca80b085a94a57a0e4de06b6f58824807bd4b9be7807a287f9",
-      "files": {
-        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "00f8d03236bb715c34597acded78c18cfe3c560f"
-      },
-      "final_message": "64903630ccf79f9ddfc0344d5152649467c5b457",
       "deleted": [],
       "skipped": []
     },
@@ -427,16 +399,44 @@
       "skipped": []
     },
     "lv-cable-sizing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261219-103420",
       "trial": "lv-cable-sizing__foosqVG",
       "ended": "ok",
       "reward": 0.164156,
       "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/electrical__lv_cable_sizing__blind/output/submission.zip": "de4ceb1d459cd3f64f54f5c7fdab8ba64db284f0"
       },
       "final_message": "a6ec2d3c905926de8f1a4bfed43e0674c6d86237",
+      "deleted": [],
+      "skipped": []
+    },
+    "cooling-water-flush-plan": {
+      "run": "my-harness-20261219-124214",
+      "trial": "cooling-water-flush-plan__KnMcpok",
+      "ended": "ok",
+      "reward": 0.144444,
+      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "8a386126132a09cafb48ab446a76fdf5b8bb7d32"
+      },
+      "final_message": "c34cc20056a2a58fdb240de434bfc2285313620e",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "run": "my-harness-20261219-124214",
+      "trial": "roof-deck-design__WLpM2ZY",
+      "ended": "ok",
+      "reward": 0.114286,
+      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "672a2d01e81260348afb518ce1382ec5081e1910"
+      },
+      "final_message": "7ca73ecef476e3777dcffc06e5c74c77bb16854d",
       "deleted": [],
       "skipped": []
     }
