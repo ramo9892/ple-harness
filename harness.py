@@ -533,6 +533,13 @@ async def solve(session: taskbridge.Session) -> str:
           issues = await audit_deliverables(session)
           if issues:
             repair_passes += 1
+            if run.transient_delay is not None:
+              await session.log(
+                  f"harness: cooling down {run.transient_delay:.1f}s before"
+                  f" repair pass {repair_passes}/{MAX_REPAIR_PASSES}"
+              )
+              await asyncio.sleep(run.transient_delay)
+            rate_retries = max(0, MAX_RATE_LIMIT_RETRIES - 8)
             bullet_list = "\n".join(f"- {item}" for item in issues)
             await session.log(
                 f"harness: pre-exit audit found {len(issues)} issue(s);"
