@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-20T13:55:09Z",
+  "created": "2026-12-20T15:36:08Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,38 +20,10 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "0f000d86bb81d1b1450c458d3fa6c47ced240310",
+    "commit": "bcf4cc0409bfa13b550141b4f85b828847e069fe",
     "dirty": false
   },
   "tasks": {
-    "fire-test-validation-memo": {
-      "dev_set": "ce9ebf505ea685aab0ab5065b7d6e6724c370781d2235db6655a78913722a123",
-      "run": "b96-r1",
-      "trial": "fire-test-validation-memo__b96-r1",
-      "ended": "ok",
-      "reward": 0.807692,
-      "tree": "351130789827f7249f4445bc959a96cc12419946b42a83556eda3127cf21c20a",
-      "files": {
-        "app/files/output/CFDME-2025-041_E119_validation_memo_revA.docx": "566482c9d34ff94bbb65733a4206ecc68191d9bd"
-      },
-      "final_message": "b0cc96753462bf0c2135cc49de2d2a8eb9e101cc",
-      "deleted": [],
-      "skipped": []
-    },
-    "eor-review-corrections": {
-      "dev_set": "ce9ebf505ea685aab0ab5065b7d6e6724c370781d2235db6655a78913722a123",
-      "run": "b96-r1",
-      "trial": "eor-review-corrections__b96-r1",
-      "ended": "ok",
-      "reward": 0.301961,
-      "tree": "351130789827f7249f4445bc959a96cc12419946b42a83556eda3127cf21c20a",
-      "files": {
-        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "4832dbfe062d7355eb7a25253c0e3a4c4e6422a8"
-      },
-      "final_message": "c6b96b1f74a40838ab9cdee7e72a1e44625b7a23",
-      "deleted": [],
-      "skipped": []
-    },
     "landscape-sheet-revision": {
       "dev_set": "ce9ebf505ea685aab0ab5065b7d6e6724c370781d2235db6655a78913722a123",
       "run": "b96-r1",
@@ -427,16 +399,46 @@
       "skipped": []
     },
     "data-center-site-model": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261220-124658",
       "trial": "data-center-site-model__G8cCqRj",
       "ended": "ok",
       "reward": 0.0,
       "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/frontier__DCBim__p6_002/submission/model.ifc": "66811d832529aac969ab69b71536200ba0802fb6"
       },
       "final_message": "ad8414d1f45b4c2af34023e44ab922f0ba2e95ee",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "run": "my-harness-20261220-150704",
+      "trial": "eor-review-corrections__8xddkvN",
+      "ended": "ok",
+      "reward": 0.040392,
+      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "6f9a016debf8a3f5977092313d1f42897cf92f12"
+      },
+      "final_message": "2e78d55fb05e4ebdc0ce63dfa40cdb3e7ded07c4",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-test-validation-memo": {
+      "run": "my-harness-20261220-150704",
+      "trial": "fire-test-validation-memo__RNKhABu",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/generate_outputs.py": "e980046328b803dcd40922b2db548ec1d89684fa",
+        "app/files/output/Bianca_launch_note.txt": "645a4d41a16005c5bfd3346a9b2e1b925f03d336",
+        "app/files/output/CFDME-2025-041_E119_validation_memo.docx": "415b12ef57df6cfbae6cc1f74794d22e1e56172d"
+      },
+      "final_message": "c04396e1a6e19c79b1b707678b7b01bb39e5c6a9",
       "deleted": [],
       "skipped": []
     }
