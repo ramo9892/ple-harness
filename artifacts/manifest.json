@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-20T10:35:05Z",
+  "created": "2026-12-20T13:55:09Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "4a43516151c922977abd7b49abd5abc42ed58a9b",
+    "commit": "0f000d86bb81d1b1450c458d3fa6c47ced240310",
     "dirty": false
   },
   "tasks": {
@@ -342,20 +342,6 @@
       "deleted": [],
       "skipped": []
     },
-    "data-center-site-model": {
-      "dev_set": "ce9ebf505ea685aab0ab5065b7d6e6724c370781d2235db6655a78913722a123",
-      "run": "run3b",
-      "trial": "data-center-site-model__TrS75Ym",
-      "ended": "ok",
-      "reward": 1.0,
-      "tree": "351130789827f7249f4445bc959a96cc12419946b42a83556eda3127cf21c20a",
-      "files": {
-        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "2202c88f1a7eaa59d4762e4def71de0a7fad50b3"
-      },
-      "final_message": "7756b5a6ccd2ecb640c646fc318a184aa850ed20",
-      "deleted": [],
-      "skipped": []
-    },
     "foundation-strategy": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261219-101014",
@@ -413,12 +399,12 @@
       "skipped": []
     },
     "seismic-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261220-101752",
       "trial": "seismic-diaphragm-shear__wEjQHi4",
       "ended": "ok",
       "reward": 0.136134,
       "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "32ae4f21e509c8fddbc3b4c7299fa4843a36b0f0"
       },
@@ -427,16 +413,30 @@
       "skipped": []
     },
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261220-101752",
       "trial": "wind-diaphragm-shear__KqpEzrR",
       "ended": "ok",
       "reward": 0.08254,
       "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "507b311e957ba6cf21eb6765e26411d3133ad41b"
       },
       "final_message": "29f78e31fa96c42c1fd5095c90f9a53c078f4c21",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-center-site-model": {
+      "run": "my-harness-20261220-124658",
+      "trial": "data-center-site-model__G8cCqRj",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "66811d832529aac969ab69b71536200ba0802fb6"
+      },
+      "final_message": "ad8414d1f45b4c2af34023e44ab922f0ba2e95ee",
       "deleted": [],
       "skipped": []
     }
