@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T19:49:55Z",
+  "created": "2026-12-21T20:08:03Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "ca993bb01d91557e578ab49a38e066d2db2a1202",
+    "commit": "093d611e4e96fc0b1ddc9cd378035e405b222ffe",
     "dirty": false
   },
   "tasks": {
@@ -300,20 +300,6 @@
       "deleted": [],
       "skipped": []
     },
-    "wind-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261220-101752",
-      "trial": "wind-diaphragm-shear__KqpEzrR",
-      "ended": "ok",
-      "reward": 0.08254,
-      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "files": {
-        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "507b311e957ba6cf21eb6765e26411d3133ad41b"
-      },
-      "final_message": "29f78e31fa96c42c1fd5095c90f9a53c078f4c21",
-      "deleted": [],
-      "skipped": []
-    },
     "data-center-site-model": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261220-124658",
@@ -430,16 +416,30 @@
       "skipped": []
     },
     "roof-deck-design": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-193833",
       "trial": "roof-deck-design__jNg5K9k",
       "ended": "ok",
       "reward": 0.152381,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "dbc585227cba663d8829892bbe028449b4fd6f97"
       },
       "final_message": "bf1754748cd4a99005b37920f9db03d8ec929f40",
+      "deleted": [],
+      "skipped": []
+    },
+    "wind-diaphragm-shear": {
+      "run": "my-harness-20261221-195707",
+      "trial": "wind-diaphragm-shear__5vAoAUj",
+      "ended": "ok",
+      "reward": 0.039683,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "1368251e375b3a7f000f2f9f65a96843e01da7f8"
+      },
+      "final_message": "f92b9871a0f1b16a374329624ee5e25ca44c541e",
       "deleted": [],
       "skipped": []
     }
