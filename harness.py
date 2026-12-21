@@ -31,7 +31,7 @@ import taskbridge
 
 HERE = pathlib.Path(__file__).resolve().parent
 PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
-THINKING = "max"
+THINKING = "high"
 STOP_BEFORE_SEC = 90
 CATALOG_TIMEOUT_SEC = 30
 MAX_RATE_LIMIT_RETRIES = 40
@@ -45,8 +45,8 @@ COMPAT = {
 }
 UNKNOWN_MODEL = {
     "input": ["text", "image"],
-    "contextWindow": 200000,
-    "maxTokens": 32768,
+    "contextWindow": 1000000,
+    "maxTokens": 65536,
 }
 NOTE = (
     "You are a senior physical-engineering agent. Your tools act on the task's"
@@ -344,29 +344,38 @@ async def run_preflight(session: taskbridge.Session) -> str:
   return ""
 
 
-async def audit_deliverables(session: taskbridge.Session) -> list[str]:
-  """Runs fast deterministic deliverable checks inside the task container."""
+async def audit_deliverables(session: taskbridge.Session) -> tuple[str, list[str]]:
+  """Runs fast deterministic deliverable checks inside the task container.
+
+  Returns (status, issues) where status is 'PASS', 'FAIL', or 'UNKNOWN'.
+  """
   expected = extract_expected_outputs(session.instruction)
   env_prefix = f"PLE_EXPECTED_OUTPUTS={shlex.quote(json.dumps(expected))}"
   cmd = (
       f"cd {shlex.quote(session.workdir)} || exit 0\n"
       f"{env_prefix} python3 - << 'PYEOF'\n{AUDIT_SCRIPT}\nPYEOF"
   )
-  try:
-    res = await session.exec(cmd, timeout_sec=90)
-  except Exception as exc:
-    await session.log(f"harness: audit exec failed: {exc}")
-    return []
-  out = str(res.get("output") or "")
-  for line in reversed(out.splitlines()):
-    if line.startswith("AUDIT_JSON:"):
-      try:
-        parsed = json.loads(line[len("AUDIT_JSON:"):])
-        if isinstance(parsed, list):
-          return [str(x) for x in parsed]
-      except ValueError:
-        pass
-  return []
+  last_err = "missing or malformed AUDIT_JSON output"
+  for attempt in range(1, 3):
+    try:
+      res = await session.exec(cmd, timeout_sec=90)
+    except Exception as exc:
+      last_err = f"audit exec failed: {exc}"
+      await session.log(f"harness: audit attempt {attempt}/2 error: {exc}")
+      continue
+    out = str(res.get("output") or "")
+    for line in reversed(out.splitlines()):
+      if line.startswith("AUDIT_JSON:"):
+        try:
+          parsed = json.loads(line[len("AUDIT_JSON:"):])
+          if isinstance(parsed, list):
+            issues = [str(x) for x in parsed]
+            return ("FAIL", issues) if issues else ("PASS", [])
+        except ValueError as exc:
+          last_err = f"malformed AUDIT_JSON: {exc}"
+    await session.log(f"harness: audit attempt {attempt}/2 returned UNKNOWN ({last_err})")
+  await session.log(f"harness: audit status=UNKNOWN after 2 attempts ({last_err})")
+  return ("UNKNOWN", [last_err])
 
 
 class Run:
@@ -530,8 +539,8 @@ async def solve(session: taskbridge.Session) -> str:
           continue
 
         if repair_passes < MAX_REPAIR_PASSES:
-          issues = await audit_deliverables(session)
-          if issues:
+          audit_status, issues = await audit_deliverables(session)
+          if audit_status == "FAIL" and issues:
             repair_passes += 1
             if run.transient_delay is not None:
               await session.log(
@@ -542,7 +551,7 @@ async def solve(session: taskbridge.Session) -> str:
             rate_retries = max(0, MAX_RATE_LIMIT_RETRIES - 8)
             bullet_list = "\n".join(f"- {item}" for item in issues)
             await session.log(
-                f"harness: pre-exit audit found {len(issues)} issue(s);"
+                f"harness: pre-exit audit status=FAIL ({len(issues)} issue(s));"
                 f" launching repair pass {repair_passes}/{MAX_REPAIR_PASSES}"
             )
             prompt = (
@@ -551,6 +560,13 @@ async def solve(session: taskbridge.Session) -> str:
                 f" provide your final summary:\n{bullet_list}"
             )
             continue
+          await session.log(f"harness: pre-exit audit status={audit_status}")
+        elif repair_passes > 0:
+          final_status, final_issues = await audit_deliverables(session)
+          await session.log(
+              f"harness: post-repair final audit status={final_status}"
+              f" remaining_issues={len(final_issues)}"
+          )
 
         break
 
