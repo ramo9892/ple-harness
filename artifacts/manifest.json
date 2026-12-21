@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T18:21:09Z",
+  "created": "2026-12-21T19:49:55Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "3f34c52dbbf3573539b172426c409f6b45e39d23",
+    "commit": "ca993bb01d91557e578ab49a38e066d2db2a1202",
     "dirty": false
   },
   "tasks": {
@@ -300,20 +300,6 @@
       "deleted": [],
       "skipped": []
     },
-    "roof-deck-design": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261219-124214",
-      "trial": "roof-deck-design__WLpM2ZY",
-      "ended": "ok",
-      "reward": 0.114286,
-      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "files": {
-        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "672a2d01e81260348afb518ce1382ec5081e1910"
-      },
-      "final_message": "7ca73ecef476e3777dcffc06e5c74c77bb16854d",
-      "deleted": [],
-      "skipped": []
-    },
     "wind-diaphragm-shear": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261220-101752",
@@ -430,16 +416,30 @@
       "skipped": []
     },
     "seismic-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-181128",
       "trial": "seismic-diaphragm-shear__zghqK84",
       "ended": "ok",
       "reward": 0.181513,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "599381539d81c954fc8c0e6e5b5b0cd92fc2e1b9"
       },
       "final_message": "3c0a605c2828e2cc71d0e8dd8a428e80f4a441ee",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "run": "my-harness-20261221-193833",
+      "trial": "roof-deck-design__jNg5K9k",
+      "ended": "ok",
+      "reward": 0.152381,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "dbc585227cba663d8829892bbe028449b4fd6f97"
+      },
+      "final_message": "bf1754748cd4a99005b37920f9db03d8ec929f40",
       "deleted": [],
       "skipped": []
     }
