@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T10:12:35Z",
+  "created": "2026-12-21T10:35:57Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "9f39fcb4bd633fab040f6acdb9e965dde91e96c7",
+    "commit": "36c3abe4faeb7b82c1508668f667b9458e58ad1b",
     "dirty": false
   },
   "tasks": {
@@ -272,20 +272,6 @@
       "deleted": [],
       "skipped": []
     },
-    "data-hall-mep-routing-offset": {
-      "dev_set": "ce9ebf505ea685aab0ab5065b7d6e6724c370781d2235db6655a78913722a123",
-      "run": "run3b",
-      "trial": "data-hall-mep-routing-offset__Lhzq5k2",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "351130789827f7249f4445bc959a96cc12419946b42a83556eda3127cf21c20a",
-      "files": {
-        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "1cc103450907d74a7924c2cc8fddbbeefc1005da"
-      },
-      "final_message": "d6b4e2fcef67627e60ae0b2734c41336e380ba1e",
-      "deleted": [],
-      "skipped": []
-    },
     "foundation-strategy": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261219-101014",
@@ -429,16 +415,30 @@
       "skipped": []
     },
     "heat-rejection-life-cycle-cost": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-095154",
       "trial": "heat-rejection-life-cycle-cost__XoeYm4g",
       "ended": "ok",
       "reward": 0.207143,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "3022f8a94046cb1a3edfd12b7d303e38375803d1"
       },
       "final_message": "2a6b5f1318c2fb0c9a70a8a48d217e840f23bf4c",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing-offset": {
+      "run": "my-harness-20261221-102431",
+      "trial": "data-hall-mep-routing-offset__VtMdDzk",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "6da6e0ec7fa6224faaa1c66bb7e336a3c5377cf8"
+      },
+      "final_message": "ae9e8dc28ee4b83e20766bca1d41f4162bc19b45",
       "deleted": [],
       "skipped": []
     }
