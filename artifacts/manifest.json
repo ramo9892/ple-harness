@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T10:35:57Z",
+  "created": "2026-12-21T10:47:27Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,24 +20,10 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "36c3abe4faeb7b82c1508668f667b9458e58ad1b",
+    "commit": "fb1aaf170e77df9b42cadcf9396705e691b4f818",
     "dirty": false
   },
   "tasks": {
-    "landscape-sheet-revision": {
-      "dev_set": "ce9ebf505ea685aab0ab5065b7d6e6724c370781d2235db6655a78913722a123",
-      "run": "b96-r1",
-      "trial": "landscape-sheet-revision__b96-r1",
-      "ended": "ok",
-      "reward": 0.857143,
-      "tree": "351130789827f7249f4445bc959a96cc12419946b42a83556eda3127cf21c20a",
-      "files": {
-        "app/files/output/DSR_Ph3_L-4_Street_Tree_Memo_to_Callaway_2026-10-31.docx": "bac67ae3a446ec3d5d0e956498886f44fbb14610"
-      },
-      "final_message": "b89a43dbce60ae5b478fb1e20d2229ba5be626c8",
-      "deleted": [],
-      "skipped": []
-    },
     "engineers-estimate-check": {
       "dev_set": "ce9ebf505ea685aab0ab5065b7d6e6724c370781d2235db6655a78913722a123",
       "run": "b96-r1",
@@ -429,16 +415,31 @@
       "skipped": []
     },
     "data-hall-mep-routing-offset": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-102431",
       "trial": "data-hall-mep-routing-offset__VtMdDzk",
       "ended": "ok",
       "reward": 0.0,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "6da6e0ec7fa6224faaa1c66bb7e336a3c5377cf8"
       },
       "final_message": "ae9e8dc28ee4b83e20766bca1d41f4162bc19b45",
+      "deleted": [],
+      "skipped": []
+    },
+    "landscape-sheet-revision": {
+      "run": "my-harness-20261221-104436",
+      "trial": "landscape-sheet-revision__c6saQVQ",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/output/Callaway_Memo_L4_StreetTree_Resubmittal_10312026.docx": "1dbdb5d76a43ebe2cfd7756439e0c62465d1d63f",
+        "app/files/output/Callaway_Memo_L4_StreetTree_Resubmittal_10312026.md": "b51ec3ffecb266c35c49b0cf60654d244a0fd106"
+      },
+      "final_message": "00c4cf9c1e8862122de2cc35f1a6fdedddc9c636",
       "deleted": [],
       "skipped": []
     }
