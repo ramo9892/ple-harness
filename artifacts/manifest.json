@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T09:33:54Z",
+  "created": "2026-12-21T10:12:35Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "508e26b13d5ff01e0e007d09349b770dcb750f9b",
+    "commit": "9f39fcb4bd633fab040f6acdb9e965dde91e96c7",
     "dirty": false
   },
   "tasks": {
@@ -175,20 +175,6 @@
         "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "3d73554b211154fbbb80cf1b19439db5fe4f64c6"
       },
       "final_message": "9dd814b90d144211d8f6395c072704ba0fb5917c",
-      "deleted": [],
-      "skipped": []
-    },
-    "heat-rejection-life-cycle-cost": {
-      "dev_set": "ce9ebf505ea685aab0ab5065b7d6e6724c370781d2235db6655a78913722a123",
-      "run": "b96-r1",
-      "trial": "heat-rejection-life-cycle-cost__b96-r1",
-      "ended": "ok",
-      "reward": 0.692462,
-      "tree": "351130789827f7249f4445bc959a96cc12419946b42a83556eda3127cf21c20a",
-      "files": {
-        "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "9208a6a17e7543bc9219afb4fc9c93261ceeef11"
-      },
-      "final_message": "eb3f395d8b2c6b7545d6125fe5287677a594bcb9",
       "deleted": [],
       "skipped": []
     },
@@ -429,16 +415,30 @@
       "skipped": []
     },
     "data-hall-mep-routing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-091928",
       "trial": "data-hall-mep-routing__LtCGjRN",
       "ended": "ok",
       "reward": 0.0,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "eff28e5a414aa1f6f0a97e2e055bbe86d80e6c4c"
       },
       "final_message": "ffee15feacdac4ed87f505e1b63d2ae3a801bbed",
+      "deleted": [],
+      "skipped": []
+    },
+    "heat-rejection-life-cycle-cost": {
+      "run": "my-harness-20261221-095154",
+      "trial": "heat-rejection-life-cycle-cost__XoeYm4g",
+      "ended": "ok",
+      "reward": 0.207143,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "3022f8a94046cb1a3edfd12b7d303e38375803d1"
+      },
+      "final_message": "2a6b5f1318c2fb0c9a70a8a48d217e840f23bf4c",
       "deleted": [],
       "skipped": []
     }
