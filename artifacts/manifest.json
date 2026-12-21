@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T10:47:27Z",
+  "created": "2026-12-21T18:21:09Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "fb1aaf170e77df9b42cadcf9396705e691b4f818",
+    "commit": "3f34c52dbbf3573539b172426c409f6b45e39d23",
     "dirty": false
   },
   "tasks": {
@@ -314,20 +314,6 @@
       "deleted": [],
       "skipped": []
     },
-    "seismic-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261220-101752",
-      "trial": "seismic-diaphragm-shear__wEjQHi4",
-      "ended": "ok",
-      "reward": 0.136134,
-      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "files": {
-        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "32ae4f21e509c8fddbc3b4c7299fa4843a36b0f0"
-      },
-      "final_message": "51e43ee50a08e73651af6c58a3c5e404f4fa45dd",
-      "deleted": [],
-      "skipped": []
-    },
     "wind-diaphragm-shear": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261220-101752",
@@ -429,17 +415,31 @@
       "skipped": []
     },
     "landscape-sheet-revision": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-104436",
       "trial": "landscape-sheet-revision__c6saQVQ",
       "ended": "ok",
       "reward": 1.0,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/output/Callaway_Memo_L4_StreetTree_Resubmittal_10312026.docx": "1dbdb5d76a43ebe2cfd7756439e0c62465d1d63f",
         "app/files/output/Callaway_Memo_L4_StreetTree_Resubmittal_10312026.md": "b51ec3ffecb266c35c49b0cf60654d244a0fd106"
       },
       "final_message": "00c4cf9c1e8862122de2cc35f1a6fdedddc9c636",
+      "deleted": [],
+      "skipped": []
+    },
+    "seismic-diaphragm-shear": {
+      "run": "my-harness-20261221-181128",
+      "trial": "seismic-diaphragm-shear__zghqK84",
+      "ended": "ok",
+      "reward": 0.181513,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip": "599381539d81c954fc8c0e6e5b5b0cd92fc2e1b9"
+      },
+      "final_message": "3c0a605c2828e2cc71d0e8dd8a428e80f4a441ee",
       "deleted": [],
       "skipped": []
     }
