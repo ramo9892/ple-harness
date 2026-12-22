@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-22T11:35:50Z",
+  "created": "2026-12-22T12:58:53Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "d7d7f315139180583c11925f127a3f22d9e4ad47",
+    "commit": "324e965c23574fe0fd15802f36200d82da5de41b",
     "dirty": false
   },
   "tasks": {
@@ -258,20 +258,6 @@
       "deleted": [],
       "skipped": []
     },
-    "foundation-strategy": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261219-101014",
-      "trial": "foundation-strategy__NruNabV",
-      "ended": "ok",
-      "reward": 0.153125,
-      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "files": {
-        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "79a768cefd3c79ee28ccbc9ddc3eb9f4fdc71b2d"
-      },
-      "final_message": "1bd178506e40f19c01d650e8b1198877205c49d6",
-      "deleted": [],
-      "skipped": []
-    },
     "data-hall-mep-routing": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-091928",
@@ -428,12 +414,12 @@
       "skipped": []
     },
     "fire-test-validation-memo": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261222-112619",
       "trial": "fire-test-validation-memo__khqzByh",
       "ended": "ok",
       "reward": 1.0,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/analyze_sim_times.py": "d9dbbf525b9ac6b48e0760a99aae85800a3c9fa4",
         "app/files/check_assembly.py": "297d61b5d1611ebf8f8d0306f7c06175982c813f",
@@ -459,6 +445,20 @@
         "app/files/verify_memo.py": "278017f8022c3cdadc9d7883f390d3b78bd3eef5"
       },
       "final_message": "ba6e0561a5a8265e5d0675170b9d2ede65079703",
+      "deleted": [],
+      "skipped": []
+    },
+    "foundation-strategy": {
+      "run": "my-harness-20261222-115448",
+      "trial": "foundation-strategy__nUgYdKN",
+      "ended": "ok",
+      "reward": 0.121875,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "0d9b2471cac11d3de169b17e4505401302b1e925"
+      },
+      "final_message": "0d87770d6ef0348a1a89d1e399cef64bc9d637c6",
       "deleted": [],
       "skipped": []
     }
