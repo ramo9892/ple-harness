@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-22T10:23:50Z",
+  "created": "2026-12-22T11:01:56Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "8d822a8d8c93e48b10160d2eb484cc106a541a4d",
+    "commit": "ffad98e5abfa927aff679799fce4e55bdc49c866",
     "dirty": false
   },
   "tasks": {
@@ -272,20 +272,6 @@
       "deleted": [],
       "skipped": []
     },
-    "cooling-water-flush-plan": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261219-124214",
-      "trial": "cooling-water-flush-plan__KnMcpok",
-      "ended": "ok",
-      "reward": 0.144444,
-      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "files": {
-        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "8a386126132a09cafb48ab446a76fdf5b8bb7d32"
-      },
-      "final_message": "c34cc20056a2a58fdb240de434bfc2285313620e",
-      "deleted": [],
-      "skipped": []
-    },
     "fire-test-validation-memo": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261220-150704",
@@ -430,16 +416,30 @@
       "skipped": []
     },
     "eor-review-corrections": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261222-100751",
       "trial": "eor-review-corrections__LbAhDLY",
       "ended": "ok",
       "reward": 0.089412,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "81e9eeaa4a3e7020b0ce738959cde995110cb277"
       },
       "final_message": "218b3d3692261652f7a6ba21371b167e34bdd43b",
+      "deleted": [],
+      "skipped": []
+    },
+    "cooling-water-flush-plan": {
+      "run": "my-harness-20261222-102646",
+      "trial": "cooling-water-flush-plan__zTnnj9C",
+      "ended": "ok",
+      "reward": 0.105556,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "5ad5716d62115363faa40368ed2ba4adf326b727"
+      },
+      "final_message": "81e93ed3c2ce5bcf15dcee006f474e13e980553a",
       "deleted": [],
       "skipped": []
     }
