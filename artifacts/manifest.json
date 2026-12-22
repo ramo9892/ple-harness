@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-22T11:01:56Z",
+  "created": "2026-12-22T11:35:50Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "ffad98e5abfa927aff679799fce4e55bdc49c866",
+    "commit": "d7d7f315139180583c11925f127a3f22d9e4ad47",
     "dirty": false
   },
   "tasks": {
@@ -272,22 +272,6 @@
       "deleted": [],
       "skipped": []
     },
-    "fire-test-validation-memo": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261220-150704",
-      "trial": "fire-test-validation-memo__RNKhABu",
-      "ended": "ok",
-      "reward": 1.0,
-      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "files": {
-        "app/files/generate_outputs.py": "e980046328b803dcd40922b2db548ec1d89684fa",
-        "app/files/output/Bianca_launch_note.txt": "645a4d41a16005c5bfd3346a9b2e1b925f03d336",
-        "app/files/output/CFDME-2025-041_E119_validation_memo.docx": "415b12ef57df6cfbae6cc1f74794d22e1e56172d"
-      },
-      "final_message": "c04396e1a6e19c79b1b707678b7b01bb39e5c6a9",
-      "deleted": [],
-      "skipped": []
-    },
     "data-hall-mep-routing": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-091928",
@@ -430,16 +414,51 @@
       "skipped": []
     },
     "cooling-water-flush-plan": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261222-102646",
       "trial": "cooling-water-flush-plan__zTnnj9C",
       "ended": "ok",
       "reward": 0.105556,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "5ad5716d62115363faa40368ed2ba4adf326b727"
       },
       "final_message": "81e93ed3c2ce5bcf15dcee006f474e13e980553a",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-test-validation-memo": {
+      "run": "my-harness-20261222-112619",
+      "trial": "fire-test-validation-memo__khqzByh",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/analyze_sim_times.py": "d9dbbf525b9ac6b48e0760a99aae85800a3c9fa4",
+        "app/files/check_assembly.py": "297d61b5d1611ebf8f8d0306f7c06175982c813f",
+        "app/files/deep_inspect.py": "8bda74dac0aa9d3c9723dfa1e79f562fece4296d",
+        "app/files/deep_output.txt": "f088625ce387f6e3642bf158c55f17d33756d023",
+        "app/files/detailed_output.txt": "a97e1a7f7d07bb70e1ad257c1cddddf5eb534ad5",
+        "app/files/find_avg_time.py": "bf9083e5afddff89cff494836fe68ffa434fdfd7",
+        "app/files/generate_memo.py": "b49eb26303e6d97434066b32c4790f7c34e96679",
+        "app/files/inspect_all_details.py": "7ea9747e9789f444153c61279f7c548a851e0ed4",
+        "app/files/inspect_parts.py": "13612bd136acc79d99dc15be7a608741ac25b1b2",
+        "app/files/output/CFDME-2025-041_validation_memo.docx": "dea54c6ed5d548f0f1562b8b3685b5c415a0c93f",
+        "app/files/parse_docs.py": "6a71883a2bb0ce79abe8b8b6739fed77108f366e",
+        "app/files/parsed_output.txt": "92f8a77c47f2538d3cb07932365ff0fde8efe0cb",
+        "app/files/print_val_checklist.py": "3b9a58bc0efbbc2bfd2ef66a6dd0db865b52dde2",
+        "app/files/read_phase1_report.py": "19600e8d5deb0e20bee63a0dbc2c24c5efafbca4",
+        "app/files/read_val_and_checklist.py": "1a334c0ee6a4457ef21957504017ebc313aac3a1",
+        "app/files/read_val_proc_full.py": "efab6ed3abc019341ddc41803d22bb04187c72b4",
+        "app/files/search_details.py": "92025a4fbe46a99afb3e07153cf226d423ddffea",
+        "app/files/search_val_proc.py": "2b04e0bb3618d28c9b3717244c7a484691a7c563",
+        "app/files/summarize_parsed.py": "ab9f7ff23281384348b6eb33440662d33b8a4f53",
+        "app/files/val_checklist_output.txt": "284fb77dc5d63101f7792b46a1f1725f738f8625",
+        "app/files/val_proc_full.txt": "2c3fa81848bd21d754e0aac9b1c4ae8685e35502",
+        "app/files/verify_memo.py": "278017f8022c3cdadc9d7883f390d3b78bd3eef5"
+      },
+      "final_message": "ba6e0561a5a8265e5d0675170b9d2ede65079703",
       "deleted": [],
       "skipped": []
     }

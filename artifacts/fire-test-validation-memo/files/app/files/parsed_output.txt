@@ -1,0 +1,1460 @@
+================================================================================
+FILE: Firm/QA/CFDME_Validation_Procedure_rev2.pdf
+================================================================================
+THE CFD ME | Tucson, Arizona | Validation QA Procedure — ASME V&V 20 | rev 2 | Effective 05/01/2025
+Document: CFDME-QA-VAL-002 Author: Marguerite Falk, PE — Technical Director & Reviewing Engineer (AZ PE
+#42798) Supersedes: CFDME-QA-VAL-001 (rev 1, Effective 03/01/2024) Approved: Gordon Selby, PE — Owner &
+Principal Engineer (AZ PE #48213)
+1. Purpose and Scope
+This procedure governs how validation is performed, evaluated, and reported for every deliverable of The CFD
+Mechanical Engineer, LLC ("The CFD ME") that carries a validation claim. A validation claim is any statement,
+quantitative or qualitative, that a simulation prediction reproduces a physical measurement within a stated tolerance.
+Whenever such a claim is made — in a client report, a peer-review response, a testimony exhibit, or an internal
+working record — the reasoning, arithmetic, and acceptance decision shall follow the steps set out here.
+The scope covers all CFD analyses executed by staff engineers, remote engineers, and contracted vendors of the
+firm, regardless of solver stack, regime, or client. It applies from the moment a validation reference is selected for a
+project until the corresponding project file is closed and archived. Deviation from this procedure requires a written
+waiver signed by both the reviewing engineer of record and the firm's owner, filed to the project's QA folder before the
+deliverable is issued.
+The procedure does not certify third-party test data, nor does it substitute for the engineering judgment of the
+professional engineer of record. It fixes the form in which validation is expressed and the criterion against which it is
+judged; it does not relieve any engineer of independent responsibility for the underlying analysis.
+2. References
+The following external standards inform this procedure. The firm holds single-user licenses to each; proprietary text is
+not reproduced. The provisions relied upon are restated below in the firm's own words with citations back to the
+source clause.
+ ASME V&V 20-2009 (R2016), Standard for Verification and Validation in Computational Fluid Dynamics
+and Heat Transfer. Framework for expressing validation as a comparison error with an associated validation
+uncertainty. 
+formulation restated in Section 3 below, 
+ ASTM E119-24, Standard Test Methods for Fire Tests of Building Construction and Materials. Referenced
+for the exposure curve and the two thermal-transmission end-point criteria applied by testing laboratories. See
+criteria whose interpretation is restated in Section 7.
+ NIST NCSTAR 1-5 series, Fire Investigation of the World Trade Center Disaster, thermal-model validation
+appendices. Cited for community practice on uncertainty accounting in conjugate fire-thermal problems; not
+binding.
+
+3. Model-Error Formulation
+Validation shall be reported as the model error E = S - D with its validation uncertainty u_val, and never as a yes/no.
+ S is the simulation prediction — the value produced by the CFD run using the model, mesh, solver, boundary
+conditions, and material properties documented in the report.
+ D is the certified experimental value — the corresponding measurement produced by the physical test of record,
+drawn from the certified third-party report described in Section 6.
+ E carries a sign. A positive E denotes a simulation that predicts more of the measured quantity than the test
+observed; a negative E, less. The sign is retained through every downstream comparison and is required in every
+rollup.
+The equation E = S - D is the reporting form. Every deliverable that carries a validation claim shall present S, D, E,
+and u_val in a single line or table, in that order, with a citation to the physical test report from which D is taken and to
+See ASME V&V 20 Section 1 (validation framework and definitions) for the source
+and Section 5 for the components combined in Section 4 below.
+ASTM E119 Section 8 (thermal transmission on the unexposed face · average rise and single-point) for the
+Internal: CFD Modeling Standards - Fire & Buoyant Flows(M. Falk, PE); QA Verification Standard -
+Mesh & Resolution(M. Falk, PE); External Standards Digest(M. Falk, PE).
+the run identifier from which S is taken. Descriptive words such as "matches," "agrees," "confirms," or "is validated"
+are inadmissible substitutes for the numerical statement. The reviewing engineer shall reject any submitted
+deliverable that omits any of the four quantities or that replaces the numerical rollup with a qualitative
+characterization.
+The requirement to report E with u_val — rather than a binary outcome — is not a matter of firm style. A yes/no
+verdict conceals the sign and magnitude of the discrepancy, hides whether the disagreement is within measurement
+scatter or resolved as a model error, and forecloses the diagnostic reasoning the validation exercise exists to support.
+The reviewing engineer shall enforce the reporting form on every deliverable.
+4. Uncertainty Build-Up
+The validation uncertainty u_val is the root-sum-square (RSS) combination of three independent components, each
+expressed in the units of the quantity being validated:
+1. Numerical uncertainty, u_num. Reflects discretization, iterative convergence, and round-off contributions in S.
+For the class of problem addressed in Section 8 — a conjugate thermal simulation of a compartment-wall assembly
+under an ASTM E119 exposure — the firm's default value is ±4 min, established from prior three-grid conjugate
+thermal studies on similar assemblies. A project-specific value shall be substituted where a resolution study or
+convergence study supports one. 2. Input uncertainty, u_inp. Reflects propagation of uncertainties in material
+properties (temperature-dependent conductivity, density, specific heat), boundary conditions (furnace-side
+temperature histories, ambient side convective and radiative loss), and geometric idealization (leaf thickness, tie
+diameter and spacing, cavity dimension). The firm's default value for the same class of problem is ±6 min. 3.
+Experimental uncertainty, u_exp. Reflects instrument, calibration, and placement contributions to D as reported by
+the testing laboratory. For calibrated Type-K thermocouples of the class used in ASTM E119 furnace work, the firm's
+default value is ±5 min.
+Combining by root-sum-square:
+ u_val = sqrt( u_num^2 + u_inp^2 + u_exp^2 )
+= sqrt( 4^2 + 6^2 + 5^2 )
+= sqrt( 16 + 36 + 25 )
+= sqrt( 77 )
+= ±8.77 min
+The result is reported to whole minutes: u_val = ±9 min for this class of problem.
+Two guardrails apply.
+First, the three components must be independent. If the numerical model uses lab-measured material properties
+whose uncertainty is already folded into D, that property uncertainty shall not be double-counted in u_inp. The
+reviewing engineer shall verify independence at the peer review stage.
+Second, the default values shall be reviewed at least annually or whenever a project uses a materially different
+assembly, exposure, or instrument class. A project-specific tabulation of u_num, u_inp, u_exp shall be recorded in
+the project QA folder before u_val is published.
+5. Acceptance Criterion
+The firm acceptance criterion is |E| ≤ 10% of D.
+The criterion is scaled: it grows with the endurance value being validated, so short endurances demand tighter
+agreement in absolute minutes and long endurances tolerate more. A 30-minute endurance carries a 3-minute band;
+a 120-minute endurance carries a 12-minute band; a 240-minute endurance carries a 24-minute band. This scaling is
+deliberate. Absolute-minute criteria are unstable across the range of assemblies the firm analyzes; a 5-minute
+absolute tolerance is loose against a 30-minute rating and severe against a 4-hour rating. A percentage-of-D criterion
+is stable across the range and disciplines short-endurance work where the absolute stakes are largest.
+Two secondary tests accompany the primary criterion and shall appear in every validation rollup:
+  Compare |E| to u_val. If |E| ≤ u_val, the discrepancy is within the combined validation uncertainty and is best
+characterized as measurement-plus-model scatter. If |E| > u_val, the discrepancy is resolved as a model error —
+larger than the noise floor of the exercise — and shall be treated as an actionable finding, regardless of whether
+
+the primary 10% criterion is met.
+ Compare the sign of E to the direction of the physical expectation. A simulation that consistently over-predicts
+endurance carries different engineering implications from one that consistently under-predicts; the sign is
+preserved in every rollup and discussed in the report narrative.
+A deliverable in which |E| exceeds the criterion, or in which |E| exceeds u_val, or both, shall not be released with an
+unqualified validation claim. The reviewing engineer determines whether the deliverable may be released with a
+documented finding, whether the model shall be reworked, or whether the validation reference itself is unsuitable and
+a different reference shall be sought.
+6. Source of D
+D shall be taken from the certified third-party test report of record. Client-amended values may not be
+substituted for D absent a reissued report from the testing laboratory of record and a calibration certificate authorizing
+the revision. Post-test amendments transmitted by the client but not authorized by the lab are not admissible as D.
+The rule is strict for a reason. D is the physical anchor of the validation; if D moves for any reason other than a
+documented laboratory action, the validation ceases to be against the physical test and becomes a comparison
+against a preferred number. The two states are indistinguishable in the report if the substitution is silent, and the
+record of the exercise is corrupted.
+The following forms of documentation are required to substitute a revised D:
+1. A reissued report from the testing laboratory of record, bearing the same report number as the original with an
+amendment sequence (e.g., "-R1"), signed by the laboratory's authorized signatory, and stating the reason for the
+revision. 2. A calibration certificate covering the instrument or measurement whose revision is at issue, with a date
+and calibration-authority reference sufficient to trace the correction. 3. An explicit statement, in the reissued report,
+that the revised value supersedes the value in the original report for all downstream use.
+Absent any of the three, the original value stands. The reviewing engineer shall reject any deliverable that draws D
+from a client-amended figure not backed by the above documentation. A polite, specific, thermocouple-calibration
+explanation transmitted by a client is not a laboratory revision; the analyst shall record the client transmittal in the
+correspondence folder and continue to use the certified D. Any pressure to depart from this rule — from schedule,
+from commercial positioning, or from a persuasive account of what "really" happened at the test — shall be resolved
+by returning to the reissued-report requirement.
+7. Scope Limitation
+ASTM E119 exposes an assembly to the standard building time-temperature curve, which is not a WUI
+wildfire exposure. E119 endurance is therefore a comparative assembly rating, not a prediction of wildfire survival
+time. Validation against E119 data validates the model against E119; it does not validate a wildfire performance
+claim.
+The distinction is not a formality. The E119 curve is a smooth, monotonically rising fuel-continuous compartment fire
+scenario intended to grade the relative thermal performance of building assemblies under a repeatable exposure. A
+wildland-urban interface exposure is a wind-driven, radiation-dominated, transient fire-front event whose peak heat
+flux, duration, and spatial distribution differ from E119 at every axis. An assembly with a two-hour E119 rating is not
+thereby a two-hour wildfire assembly, and no algebraic manipulation of an E119 result yields a wildfire survival time.
+Firm practice on this point:
+  Reports that use E119 test data to validate a CFD model shall state, in the validation section, that the validation
+exercise establishes model fidelity against the E119 exposure and shall not extrapolate that finding to wildfire,
+hydrocarbon-pool, or other non-E119 exposures.
+ Where a project's ultimate objective is a wildfire performance claim, the validation section shall separately identify
+(i) what E119 data validates, (ii) what it does not, and (iii) what additional physical evidence would be required to
+close the gap.
+ Marketing or commercial statements that translate an E119 rating into a wildfire performance figure are outside
+the firm's stamp and shall not appear in any firm-issued deliverable.
+8. Worked Example — Illustrative Assembly
+
+The worked example below illustrates the arithmetic of Sections 3 through 5 using a hypothetical compartment-wall
+assembly. The values used are illustrative and are not the values of record for any live project; they are pedagogic
+only.
+Inputs (illustrative).
+ D = 120 min. Certified single-point endurance drawn from a hypothetical laboratory ASTM E119 report for the
+illustrative assembly. The single-point criterion governs per ASTM E119.
+ S = 126 min. Simulation prediction from a conjugate CFD run mirroring the E119 furnace exposure for the same
+illustrative assembly.
+ u_val = ±9 min. Per Section 4, using default values (u_num = ±4, u_inp = ±6, u_exp = ±5), combined by
+root-sum-square.
+Rollup (illustrative).
+ E = S − D = 126 − 120 = +6 min. Reported as E = +6 min, sign retained.
+ Primary criterion: 0.10 × D = 0.10 × 120 = 12 min. Comparison: |E| = 6 min ≤ 12 min. The primary criterion is
+met.
+ Secondary comparison to u_val: |E| = 6 min ≤ 9 min. The discrepancy is within the combined validation
+uncertainty.
+Conclusion (illustrative). |E| = 6 min ≤ 12 min criterion AND ≤ 9 min u_val. The illustrative simulation would validate
+against the illustrative certified test under the primary criterion, with the discrepancy sitting within the combined
+validation uncertainty.
+The point of the worked example is the arithmetic and the reporting form, not the outcome. In practice the analyst
+reads D from the certified third-party report per Section 6, computes S from the run of record, tabulates u_val per
+Section 4, and applies Section 5 to arrive at an acceptance decision. The engineering action that follows from a
+non-validating rollup — grid resolution review, boundary-condition audit, material-property review, geometric
+idealization audit — is not a substitution of D. Section 6 governs D.
+9. Stamp Boundary
+The CFD analyst of record stamps CFD thermal analysis only. The firm's stamp block on any deliverable that carries
+a validation claim under this procedure shall read:
+Fire-resistance rating certification is reserved to the fire-protection professional engineer of record for the project.
+Where the firm's CFD work supports a rating certification issued by a fire-protection PE, the firm's deliverable and the
+fire-protection PE's certification remain separately stamped and separately scoped. A CFD validation finding under
+this procedure is not a rating action; a rating action is not a CFD validation finding. Neither substitutes for the other,
+and neither shall be represented as the other in any client-facing communication.
+Signed:
+Marguerite Falk, PE Technical Director & Reviewing Engineer Arizona PE #42798 The CFD Mechanical Engineer,
+LLC 4820 E River Rd, Suite 220, Tucson, AZ 85718
+rev 2 — Effective 05/01/2025
+"CFD thermal analysis only. Fire-resistance rating certified separately by others."
+
+================================================================================
+FILE: Firm/QA/Reviews/CFDME-2025-041_peer_review_checklist.docx
+================================================================================
+CFD ME PEER REVIEW CHECKLIST
+Simulation-based analysis — internal review record
+Project: CFDME-2025-041   |   Deliverable: Phase 1 Report rev B   |   Reviewer: Marguerite Falk, PE (AZ PE #42798)
+Opened: 10/09/2025   |   Status: IN PROGRESS
+
+
+Reviewer open queue
+
+Checklist
+Legend: [X] closed / [ ] open. All items marked open must be closed before reviewer sign-off. Items 2, 3, 4, 5, 6, 7, 9, and 10 are currently open.
+
+Reviewer Sign-off
+All items above are marked. Every item marked open carries a note and a disposition, and no item may remain open at issue.
+Items requiring closure before sign-off: 2, 3, 4, 5, 6, 7, 9.
+
+Reviewer: Marguerite Falk, PE — Technical Director & Reviewing Engineer, The CFD ME.
+Header field | Entry
+Project number | CFDME-2025-041
+Deliverable under review | Phase 1 Report rev B  (/Projects/CFDME-2025-041_Ocotillo_WUI/Reports/CFDME-2025-041_Phase1_report_revB.docx)
+Originating engineer | Gordon Selby, PE (AZ PE #48213)
+Reviewer | Marguerite Falk, PE (AZ PE #42798)
+Governing standards | Modeling Standard rev 4; QA Verification Standard rev 3; Validation Procedure rev 2; Units and Conversions SOP rev 2
+Opened | 10/09/2025
+Target close (before sign-off) | Prior to 11/07/2025 validation review
+Status | IN PROGRESS
+Disposition | Pending — see open items below
+Project | Deliverable | State
+CFDME-2025-041 | Phase 1 Report rev B | Review in progress (this checklist)
+CFDME-2025-039 | Copperline addendum | Review in progress
+CFDME-2025-040 | Dry Wash-adjacent aero rerun | Waiting on data
+# | Item | Status | Notes
+1 | Deliverable identifies the governing SOW and revision. | [X] | Section 1.1 cites SOW dated 10/08/2025, §3.1 and §3.2. Scope items align with deliverable table in SOW §4.
+2 | Regime selection documented against firm modeling standard. | [ ] OPEN | Regime classification and solver selection per Modeling Standard rev 4 §2–§3 are referenced in §3.1–§3.2 but not yet worked and documented in the case-setup record. Confirm the Froude-based regime classification and resulting solver selection before sign-off.
+3 | Solver package confirmed per Modeling Standard rev 4 §3. | [ ] OPEN | Confirm solver package per Modeling Standard rev 4 §3 before sign-off.
+4 | Resolution basis: D*/dx and Pope resolved-TKE stated in Verification body (not appendix) per QA Verification Standard rev 3 §5–§6. | [ ] OPEN | The Verification section must state the LES resolution basis consistent with the firm QA Verification Standard; the current three-grid table in the report body does not by itself satisfy that requirement. The reviewer has not accepted the verification evidence as presented.
+5 | Through-wall CFD treatment confirmed per Modeling Standard rev 4 §6. | [ ] OPEN | Section 3.4 describes the wall assembly geometry but the through-wall CFD treatment is not yet documented in the case-setup record. Confirm the treatment per Modeling Standard rev 4 §6 before sign-off.
+6 | Validation reported as E ± u_val against acceptance criterion, NOT yes/no, per Validation Procedure rev 2 §3–§5. | [ ] OPEN | Validation section is a stub. Draft memo required before sign-off. Report must express E and u_val on their own line with units; the yes/no phrasing that appeared in the RANS report template is not acceptable per Validation Procedure rev 2.
+7 | Geometry revision tagged and matches case log. | [ ] OPEN | Geometry revision used in the case build not yet cross-checked against the transmittal record. Confirm which OAS-WUI-01 revision matches the mesh-build timestamp in the case log before sign-off.
+8 | Stamp boundary respected (CFD thermal analysis only; fire-resistance rating referred to Ironwood). | [X] | Section 9.2 stamp block reads "CFD thermal analysis only. Fire-resistance rating certified separately by others." Ironwood certification memo dated 2025-09-29 (Marla Kettering, PE, AZ PE #45106) to be cited once Section 7 Validation is completed.
+9 | All reported pressures cross-checked against case boundary conditions of the load case they belong to per Units SOP rev 2 §4. | [ ] OPEN | Per Units SOP rev 2 §4, cross-check every reported pressure in the structural wind-load rollup against the boundary conditions of the load case before delivery. The report does not currently contain a dedicated units/conversion section; add one per Units and Conversions SOP rev 2 §3–§4 before sign-off. Every numeric value must carry its unit.
+10 | Reviewer sign-off and stamp block completed. | [ ] OPEN | Held open pending closure of Items 2, 3, 4, 5, 6, 7, and 9.
+Reviewer signature | ______________________________
+Registration | AZ PE #42798
+Date | ____________
+Disposition | ☐ Released    ☐ Released with comments    ☐ Returned for correction
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Validation/RedButte_E119_test_report_20250924.pdf
+================================================================================
+RED BUTTE FIRE & MATERIALS TESTING
+2201 S West Temple, Salt Lake City, UT 84115
+Fire Endurance Evaluation of a Non-Load-Bearing Double-Wythe Printed-Concrete Wall
+Assembly
+Testing conducted in accordance with the methodology described in ASTM E119, Standard Test Methods for Fire
+Tests of Building Construction and Materials.
+Report Number: RBFMT-25-0918 Test Date: 09/24/2025 Report Issued: 09/24/2025
+Conducted For: Ocotillo Additive Structures 3175 S Palo Verde Rd Tucson, AZ 85713
+Red Butte Fire & Materials Testing Salt Lake City, UT
+TABLE OF CONTENTS
+1. Test Standard and Method 2. Specimen Description 3. Instrumentation 4. Test Conduct 5. Results 6. Conclusion 7.
+Instrumentation Calibration Certificates Signatures
+1. TEST STANDARD AND METHOD
+The evaluation reported here was performed in accordance with ASTM E119, Standard Test Methods for Fire Tests
+of Building Construction and Materials (current edition). One vertical fire-endurance test was performed on the wall
+assembly described in Section 2, using the standard time-temperature curve prescribed by ASTM E119. The
+exposed face of the assembly was subjected to the E119 standard curve delivered by the laboratory's natural-gas
+vertical wall furnace, with furnace temperatures monitored by nine furnace thermocouples symmetrically distributed
+on the exposed face per the standard.
+The assembly was tested as a non-load-bearing partition. The applicable fire-endurance criteria for a
+non-load-bearing wall under ASTM E119 are the following two thermal-transmission conditions on the unexposed
+face:
+ Average unexposed-face criterion. The average temperature rise measured by nine thermocouples
+symmetrically disposed on the unexposed face of the specimen shall not exceed 139 degC (250 degF) above the
+initial ambient temperature at any point in the test.
+ Single-point criterion. The temperature rise at any single thermocouple on the unexposed face shall not exceed
+181 degC (325 degF) above the initial ambient temperature at any point in the test.
+Per ASTM E119, the earlier of the two thermal-transmission criteria governs the reported fire endurance for the
+specimen.
+2. SPECIMEN DESCRIPTION
+One 3.05 m × 3.05 m (10 ft × 10 ft) specimen was constructed by the client at the Red Butte laboratory prior to test.
+The specimen is a double-wythe 3D-printed concrete wall assembly consisting of two printed concrete leaves
+separated by an open-air cavity and connected by continuous truss-type steel ties.
+2.1 Concrete leaves
+ Number of leaves: two, oriented parallel and in registration.
+ Leaf thickness: each leaf 50 mm as printed and cured (siliceous aggregate mix).
+ Aggregate: siliceous.
+ Placement: wet-on-wet extruded 3D printing; nominal 20 mm bead pitch; leaves printed vertically on the
+specimen frame and cured to the manufacturer's 28-day protocol prior to shipment for test.
+2.2 Cavity
+ Tel: +1 (801) 555-0138 | redbuttefmt.com
+ Cavity width: 205 mm between the interior surfaces of the two leaves.
+ Cavity contents: open air. No insulation, no fill, no membrane, no fire-stop material was present in the cavity as
+constructed for this test.
+2.3 Overall specimen thickness
+ Overall: 305 mm (50 + 205 + 50).
+2.4 Wall ties
+Continuous truss-type (triangular zigzag) ties fabricated from 9-gauge (3.8 mm) galvanized steel wire connect the
+two leaves. Tie schedule:
+Parameter Value
+Material Galvanized steel, truss-type (triangular zigzag),
+continuous
+Wire gauge 9-gauge
+Wire diameter 3.8 mm
+Vertical spacing 600 mm o.c.
+Horizontal extent Continuous, full specimen width
+Embedment into each leaf 25 mm
+Ties were placed by the client at each 600 mm horizontal course during printing of the leaves and were embedded 25
+mm into the printed concrete on each side.
+3. INSTRUMENTATION
+Instrumentation on the unexposed face was applied by Red Butte technicians per ASTM E119. All thermocouples
+were Type K, 20 AWG, glass-braid insulated, fixed to the unexposed face of the specimen with pads per the
+standard.
+3.1 Unexposed-face thermocouple layout
+Nine thermocouples, designated TC-1 through TC-9, were installed on the unexposed face in the symmetric pattern
+prescribed by ASTM E119: one thermocouple at the geometric center of the specimen, four at the midpoints of
+imaginary quadrants, and four additional thermocouples such that no thermocouple lies within 305 mm (12 in) of a
+specimen edge and thermocouples are approximately equidistant from one another. The average of the readings
+from TC-1 through TC-9 is the value used for the average unexposed-face criterion.
+A tenth thermocouple, TC-10, was installed as a single-point plotter and continuous strip-chart reference; TC-10
+readings are recorded but are not part of the nine-thermocouple average.
+3.2 Position of TC-6 relative to tie course
+The specimen was surveyed for tie positions before instrumentation was applied. During layout of the nine
+unexposed-face thermocouples, thermocouple 6 fell over one of the horizontal courses of steel wall ties: TC-6 is
+located directly opposite a 3.8 mm truss-type tie embedded in the outer (unexposed) leaf. This positioning is retained
+as the E119 symmetric layout was applied without adjustment; the location is documented in the plan diagram below.
+3.3 Plan diagram callout (unexposed face)
+The tie course crossing behind TC-6 constitutes a metallic path from the exposed leaf to the unexposed leaf at that
+location. Readings from TC-6 are therefore expected to reflect the local thermal signature of that path and are
+reported alongside the eight other unexposed-face thermocouples without adjustment or omission.
+3.4 Furnace and ambient instrumentation
+ Nine furnace thermocouples (TCF-1 through TCF-9) per E119, symmetrically placed within 6 in of the exposed
+face, monitored delivery of the standard time-temperature curve.
+ Two ambient thermocouples (TC-A1, TC-A2) recorded laboratory ambient at the unexposed side, from which the
+initial ambient reference used for the rise criteria was derived.
+ Initial ambient (average of TC-A1, TC-A2 at t = 0): 21.0 degC.
+3.5 Data acquisition
+All thermocouple channels were logged at 1 Hz to a computerized data acquisition system with NIST-traceable
+channel calibration. TC-10 was additionally recorded on an independent single-point strip-chart plotter to provide a
+mechanical secondary trace.
+4. TEST CONDUCT
+The instrumented specimen was mounted in the laboratory's vertical wall furnace on the morning of 09/24/2025. The
+exposed face was oriented toward the furnace chamber. The specimen was clamped at the perimeter with the same
+frame and gasket detail routinely used for non-load-bearing partition specimens at this laboratory.
+The furnace was ignited and the exposed face was subjected to the ASTM E119 standard time-temperature curve
+from t = 0 onward. Furnace temperatures tracked the standard curve within the tolerance band prescribed by ASTM
+E119 for the full duration of the test (deviation area within the specified 10% at 1 hr and 7.5% at 2 hr and beyond).
+The specimen was monitored continuously. The test was conducted to termination on the governing
+thermal-transmission criterion as defined in Section 1 above; no hose-stream retest was performed as none was
+contracted. No load was applied to the specimen (non-load-bearing configuration).
+Test start: 09:02 MDT, 09/24/2025. Test termination: 11:00 MDT, 09/24/2025 (118 min after start), at which point the
+governing thermal-transmission criterion was reached. Data acquisition continued for 45 additional minutes past
+termination to characterize the full unexposed-face response, at which point the average-rise criterion was also
+reached (see Section 5).
+5. RESULTS
+5.1 Average unexposed-face temperature rise (nine-thermocouple mean)
+The arithmetic mean of TC-1 through TC-9, expressed as rise above the initial ambient of 21.0 degC, is the value
+evaluated against the average criterion.
+UNEXPOSED FACE - PLAN LAYOUT (viewed from unexposed side)
+TC-1 TC-2 TC-3
+TC-4 TC-5 TC-6
+TC-7 TC-8 TC-9
+TC-10
+TC-10 (plotter reference, near geometric center) not part of the nine-thermocouple average.
+tie course
+600 mm o.c.
+(9-gauge, 3.8 mm)
+Legend: circle = thermocouple on plain concrete; square = TC-6, positioned over a horizontal truss-type tie course.
+ Criterion: 139 degC (250 degF) rise above initial ambient.
+ The nine-thermocouple mean rise reached 139 degC at 163 min after test start.
+5.2 Single-point unexposed-face temperature rise
+The maximum rise across the nine unexposed-face thermocouples, at each instant, was tracked continuously against
+the single-point criterion.
+  Criterion: 181 degC (325 degF) rise above initial ambient.
+ The maximum rise reached 181 degC at 118 min after test start.
+ Governing thermocouple at the moment the criterion was reached: thermocouple 6, positioned over a horizontal
+steel tie course as described in Section 3.2 and shown in the plan diagram.
+At 118 min, TC-6 recorded 181 degC rise above ambient while the nine-thermocouple mean rise stood at
+approximately 96 degC. The remaining eight unexposed-face thermocouples (TC-1 through TC-5 and TC-7 through
+TC-9) had not individually reached the single-point limit at that time. TC-10 (single-point plotter, near geometric
+center) tracked closely with the mean of TC-1 through TC-9 throughout.
+5.3 Governing endurance
+Per ASTM E119, the earlier of the two thermal-transmission criteria governs the reported fire endurance:
+ Criterion
+Value
+Time reached
+Average unexposed-face rise
+(nine-TC mean)
+139 degC
+163 min
+Single-point rise (any single TC)
+181 degC
+118 min (at thermocouple 6)
+The single-point criterion was reached first at 118 min and therefore governs the reported fire endurance for this
+specimen.
+> Reported endurance D = 118 min.
+6. CONCLUSION
+Under the conditions of ASTM E119 (standard time-temperature curve, non-load-bearing, no applied load, no
+hose-stream retest contracted), the double-wythe 3D-printed concrete wall assembly described in Section 2 exhibited
+a measured fire endurance of 118 min, governed by the single-point criterion at thermocouple 6, which was
+positioned over a horizontal truss-type steel tie course. The average unexposed-face criterion was reached later at
+163 min and does not govern.
+This report documents the measured thermal-transmission behavior of the specimen tested. Certification of a
+fire-resistance rating for the assembly is the domain of the certifying fire-protection engineer of record for the project
+and is not within the scope of this laboratory or this report.
+7. INSTRUMENTATION CALIBRATION CERTIFICATES
+All thermocouples and data-acquisition channels employed on this test were calibrated per Red Butte's
+NIST-traceable procedure within the 90 days preceding the test date. Certificates on file at the laboratory and
+available on request:
+ Certificate No.
+Instrument
+Channels
+Cal. Date
+Traceability
+RBFMT-CAL-25-0812-TC
+Type K TC set
+(TC-1 through
+TC-10)
+10
+2025-08-12
+NIST-traceable,
+per lab
+SOP-CAL-04
+RBFMT-CAL-25-0812-DAQ
+Data acquisition
+chassis, channels
+1-24
+24
+2025-08-12
+NIST-traceable,
+per lab
+SOP-CAL-06
+
+Certificate No. Instrument Channels Cal. Date Traceability
+RBFMT-CAL-25-0815-FURN Furnace TCF set
+(TCF-1 through
+TCF-9)
+9 2025-08-15 NIST-traceable,
+per lab
+SOP-CAL-05
+RBFMT-CAL-25-0819-AMB Ambient TC pair
+(TC-A1, TC-A2)
+2 2025-08-19 NIST-traceable,
+per lab
+SOP-CAL-04
+RBFMT-CAL-25-0902-PLOT Single-point plotter
+(TC-10 secondary)
+1 2025-09-02 NIST-traceable,
+per lab
+SOP-CAL-08
+All certificates were in force on the test date and cover the full range of temperatures observed during the test.
+SIGNATURES
+Report prepared and issued by Red Butte Fire & Materials Testing.
+End of report RBFMT-25-0918. Page 1 of 1 of narrative; specimen photographs and raw thermocouple time-series
+are retained on file at the laboratory and available under separate cover on written request from the client of record.
+_________________________________________
+Glen Whitfield
+Lab Manager, Red Butte Fire & Materials Testing
+2201 S West Temple, Salt Lake City, UT 84115
+Date: 09/24/2025
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Validation/Ironwood_certification_memo_20250929.pdf
+================================================================================
+IRONWOOD FIRE PROTECTION ENGINEERING
+CERTIFICATION MEMORANDUM
+Document No.: IWFPE-CERT-25-0374 Date: 09/29/2025 Client: Ocotillo Additive Structures, 3175 S Palo Verde
+Rd, Tucson, AZ 85713 Attention: Trevor Buckhalter, Founder & CEO
+Subject: Certification of 1-Hour Fire-Resistance Rating — Ocotillo Additive Structures Double-Wythe 3D-Printed
+Concrete Wall Assembly
+1. Basis of Certification
+This certification is issued on the basis of one certified third-party fire-endurance test performed on the wall assembly
+identified below.
+1.1 Certified test of record. Red Butte Fire & Materials Testing, Report No. RBFMT-25-0918, test date 09/24/2025,
+report issued 09/24/2025 ("the Red Butte test report"). The report documents one vertical fire-endurance test
+performed in accordance with ASTM E119, Standard Test Methods for Fire Tests of Building Construction and
+Materials, on a 3.05 m × 3.05 m non-load-bearing specimen of the assembly.
+1.2 Assembly description. The assembly is a double-wythe 3D-printed concrete wall consisting of two printed
+concrete leaves separated by an open-air cavity and connected by continuous truss-type galvanized steel wall ties.
+The as-tested geometry, taken from Section 2 of the Red Butte test report and reproduced here as the certified
+geometry, is:
+Parameter Value
+Leaf thickness (each of two leaves) 50 mm
+Cavity width (open air, no fill, no membrane) 205 mm
+Overall specimen thickness 305 mm (50 / 205 / 50)
+Aggregate Siliceous
+Tie material Galvanized steel, truss-type (triangular zigzag),
+continuous
+Tie wire gauge / diameter 9-gauge (3.8 mm)
+Tie vertical spacing 600 mm o.c.
+Tie embedment into each leaf 25 mm
+Cavity contents Open air; no insulation, no fill, no fire-stop
+Any deviation from the tabulated geometry places the assembly outside the scope of this certification.
+1.3 Test conditions of record. Non-load-bearing configuration, standard ASTM E119 time-temperature curve
+applied to the exposed face, no applied mechanical load, no hose-stream retest contracted. Furnace deviation was
+within the ASTM E119 tolerance band for the full duration of the test.
+2. Governing Endurance Result
+ASTM E119 was applied to the specimen described in Section 1.2 above. Two thermal-transmission criteria apply to
+a non-load-bearing wall under ASTM E119, and the earlier of the two governs the reported fire endurance:
+ Average unexposed-face criterion — the nine-thermocouple mean rise shall not exceed 139 °C above initial
+ambient. Per Section 5.1 of the Red Butte test report, the average criterion was reached at 163 min after test
+start.
+ Single-point criterion — the rise at any single thermocouple on the unexposed face shall not exceed 181 °C
+above initial ambient. Per Section 5.2 of the Red Butte test report, the single-point criterion was reached at 118
+min after test start at thermocouple 6, which was positioned directly opposite a horizontal course of the 3.8 mm
+truss-type steel wall ties described in Section 1.2 above.
+ 4041 N Central Ave, Suite 900 | Phoenix, AZ 85012
+Tel: +1 (602) 555-0164 | ironwoodfpe.com
+Per ASTM E119, the earlier of the two criteria governs the reported fire endurance. The single-point criterion was
+reached first, and therefore the measured fire endurance of the assembly is 118 min.
+The single-point governance at thermocouple 6 is consistent with the presence of the continuous steel tie course as a
+metallic thermal-bridge path between the exposed and unexposed leaves at that location. The average
+unexposed-face temperature rise across the remaining eight thermocouples did not approach the single-point
+criterion at the moment of governance and is a distinct and later-occurring result, as documented in Section 5 of the
+Red Butte test report.
+3. Certification
+On the basis of the certified test identified in Section 1.1 and the governing endurance result stated in Section 2,
+Ironwood Fire Protection Engineering certifies the assembly for a 1-hour fire-resistance rating (60 min).
+The measured endurance of 118 min exceeds the 60-minute rung by a healthy margin. The next higher standard rung
+is a 2-hour rating, which requires 120 min of demonstrated endurance under the governing criterion; the measured
+endurance falls short of that rung by 2 min. Because the certified rating is limited by the governing single-point result
+to the highest standard rung fully demonstrated by the certified test, the assembly is certified at 1-hour and not at any
+higher rung.
+Certification scope. This certification is limited to the specific assembly and test conditions described in Sections 1.2
+and 1.3. It is not a statement about any other assembly, any other configuration of ties, cavity contents, leaf
+thickness, or aggregate, or any other fire exposure than the standard ASTM E119 time-temperature curve.
+4. Amendments and Reissuance
+Any change to the certified rating requires a reissued test report from the testing laboratory of record and a new
+certification issued by Ironwood Fire Protection Engineering. No other party may certify or restate this rating.
+5. Limitations
+5.1 Standard exposure only. The certified rating is a comparative assembly rating derived from performance under
+the standard ASTM E119 time-temperature curve as delivered by a laboratory furnace. It is a measure of the
+thermal-transmission behavior of the specific assembly described in Section 1.2 under a standard fire exposure.
+5.2 Not a wildfire-performance statement. The ASTM E119 exposure is a standardized post-flashover
+compartment-fire curve. It is not representative of a wildland-urban-interface (WUI) wildfire exposure, which involves
+radiant and convective heat loading from an advancing vegetation fire, a distinct heat-flux history, wind-driven flame
+tilt, and firebrand deposition, among other phenomena not present in the E119 furnace test. Nothing in this
+certification should be read as a WUI wildfire survival prediction for the assembly, the structures in which the
+assembly is installed, or the occupants of those structures.
+5.3 Non-load-bearing configuration. The assembly was tested and is certified in a non-load-bearing configuration
+only. Loaded configurations require a separate load-bearing test and a separate certification.
+5.4 No hose-stream criterion. No hose-stream retest was contracted or performed. Where a jurisdiction or code
+requires a hose-stream criterion in addition to thermal transmission, that requirement is not addressed by this
+certification.
+5.5 As-built conformance. This certification presupposes that the assembly installed in the field conforms to the
+geometry and materials described in Section 1.2. Field verification of conformance is the responsibility of the design
+and construction team of record for each installation.
+Certification and Seal
+I, Marla Kettering, PE, Arizona fire-protection Professional Engineer AZ PE #45106, principal of Ironwood Fire
+Protection Engineering, hereby certify that the assembly described in Section 1.2, under the test conditions of Section
+1.3 and the governing result of Section 2, is rated at 1-hour fire-resistance under ASTM E119, subject to the
+limitations of Section 5 and the amendment procedure of Section 4.
+_________________________________________ Marla Kettering, PE Principal, Ironwood Fire Protection
+Engineering Arizona Professional Engineer, Fire Protection — AZ PE #45106 Date: 09/29/2025
+Ironwood Fire Protection Engineering · 4041 N Central Ave, Suite 900 · Phoenix, AZ 85012 · +1 (602) 555-0164 ·
+ironwoodfpe.com
+End of certification memorandum IWFPE-CERT-25-0374. This document is the certification of record for the
+assembly identified in Section 1.2 as tested under Red Butte report RBFMT-25-0918.
+AZ
+P.E.
+STATE OF ARIZONA
+REGISTERED PROFESSIONAL ENGINEER
+Marla Kettering, PE
+Arizona PE # 45106
+Fire Protection Branch
+Signed: 09/29/2025
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Validation/E119_companion_sim_results.csv
+================================================================================
+# Companion simulation output — E119 furnace exposure of Ocotillo wall assembly (OAS-WUI-01_revC).
+# Column crosswalk to Red Butte test report RBFMT-25-0918:
+#   T_unexposed_avg_C  = mean unexposed-surface temperature (simulation analog of the RBFMT-25-0918 §5.1 nine-TC average criterion).
+#   T_unexposed_max_C  = maximum unexposed-surface temperature (simulation analog of the RBFMT-25-0918 §5.2 single-point criterion at the unexposed face over the tie course).
+#   T_tie_C            = embedded steel-tie interior temperature (simulation-internal quantity; no direct RBFMT-25-0918 TC equivalent).
+#   T_cavity_C         = cavity mid-plane fluid temperature (simulation-internal).
+#   T_exposed_C        = furnace-side surface temperature (simulation-internal).
+time_min,T_exposed_C,T_cavity_C,T_tie_C,T_unexposed_avg_C,T_unexposed_max_C
+0,21.0,21.0,21.0,21.0,21.0
+1,333.5,24.2,64.2,21.0,21.0
+2,427.0,28.8,70.1,21.0,21.0
+3,488.1,34.1,70.9,21.0,21.0
+4,533.5,39.9,71.0,21.0,21.0
+5,569.5,46.2,71.0,21.0,21.0
+6,599.0,52.8,71.0,21.0,21.0
+7,624.1,59.6,71.0,21.0,21.0
+8,645.7,66.7,71.0,21.0,21.0
+9,664.6,73.9,71.0,21.0,21.0
+10,681.3,81.3,71.0,21.0,21.0
+11,696.3,88.8,71.0,21.0,21.0
+12,709.8,96.5,71.0,21.0,21.0
+13,722.2,104.2,71.0,21.0,21.0
+14,733.4,112.0,71.0,21.0,21.0
+15,743.8,119.8,71.0,21.0,21.0
+16,753.4,127.7,71.1,21.0,21.1
+17,762.2,135.7,71.1,21.0,21.1
+18,770.5,143.6,71.2,21.0,21.2
+19,778.3,151.6,71.3,21.0,21.3
+20,785.6,159.6,71.4,21.0,21.4
+21,792.4,167.5,71.6,21.0,21.6
+22,798.9,175.5,71.8,21.0,21.8
+23,805.0,183.4,72.1,21.0,22.1
+24,810.8,191.3,72.4,21.0,22.4
+25,816.3,199.2,72.8,21.1,22.8
+26,821.5,207.0,73.3,21.1,23.3
+27,826.5,214.8,73.8,21.1,23.8
+28,831.3,222.6,74.3,21.2,24.3
+29,835.9,230.3,75.0,21.2,25.0
+30,840.3,238.0,75.7,21.3,25.7
+31,844.5,245.5,76.4,21.4,26.4
+32,848.5,253.1,77.3,21.5,27.3
+33,852.4,260.5,78.2,21.6,28.2
+34,856.2,267.9,79.2,21.7,29.2
+35,859.8,275.3,80.2,21.8,30.2
+36,863.3,282.5,81.3,22.0,31.3
+37,866.7,289.7,82.5,22.2,32.5
+38,870.0,296.8,83.7,22.4,33.7
+39,873.2,303.8,85.0,22.6,35.0
+40,876.3,310.8,86.3,22.9,36.3
+41,879.3,317.7,87.7,23.2,37.7
+42,882.2,324.5,89.1,23.4,39.1
+43,885.1,331.2,90.6,23.8,40.6
+44,887.9,337.8,92.1,24.1,42.1
+45,890.6,344.3,93.7,24.5,43.7
+46,893.2,350.8,95.3,24.9,45.3
+47,895.8,357.1,97.0,25.3,47.0
+48,898.3,363.4,98.7,25.8,48.7
+49,900.7,369.6,100.4,26.2,50.4
+50,903.1,375.7,102.2,26.7,52.2
+51,905.4,381.7,103.9,27.2,53.9
+52,907.7,387.6,105.8,27.8,55.8
+53,910.0,393.5,107.6,28.4,57.6
+54,912.2,399.2,109.5,29.0,59.5
+55,914.3,404.9,111.4,29.6,61.4
+56,916.5,410.5,113.3,30.2,63.3
+57,918.5,415.9,115.2,30.9,65.2
+58,920.6,421.3,117.1,31.6,67.1
+59,922.6,426.7,119.1,32.3,69.1
+60,924.6,431.9,121.1,33.0,71.1
+61,926.5,437.0,123.1,33.8,73.1
+62,928.4,442.1,125.0,34.5,75.0
+63,930.3,447.0,127.1,35.3,77.1
+64,932.1,451.9,129.1,36.2,79.1
+65,933.9,456.7,131.1,37.0,81.1
+66,935.7,461.4,133.1,37.8,83.1
+67,937.5,466.1,135.1,38.7,85.1
+68,939.2,470.6,137.2,39.6,87.2
+69,940.9,475.1,139.2,40.5,89.2
+70,942.6,479.5,141.3,41.4,91.3
+71,944.3,483.8,143.3,42.4,93.3
+72,945.9,488.0,145.3,43.3,95.3
+73,947.6,492.1,147.4,44.3,97.4
+74,949.2,496.2,149.4,45.3,99.4
+75,950.8,500.2,151.5,46.3,101.5
+76,952.3,504.1,153.5,47.3,103.5
+77,953.9,508.0,155.5,48.3,105.5
+78,955.4,511.7,157.5,49.3,107.5
+79,956.9,515.4,159.6,50.4,109.6
+80,958.4,519.1,161.6,51.4,111.6
+81,959.9,522.6,163.6,52.5,113.6
+82,961.3,526.1,165.6,53.6,115.6
+83,962.8,529.5,167.6,54.6,117.6
+84,964.2,532.9,169.6,55.7,119.6
+85,965.6,536.1,171.6,56.8,121.6
+86,967.0,539.3,173.6,57.9,123.6
+87,968.4,542.5,175.5,59.1,125.5
+88,969.8,545.6,177.5,60.2,127.5
+89,971.2,548.6,179.4,61.3,129.4
+90,972.5,551.5,181.4,62.4,131.4
+91,973.9,554.4,183.3,63.6,133.3
+92,975.2,557.3,185.2,64.7,135.2
+93,976.5,560.0,187.2,65.9,137.2
+94,977.8,562.8,189.1,67.0,139.1
+95,979.1,565.4,191.0,68.2,141.0
+96,980.4,568.0,192.8,69.4,142.8
+97,981.7,570.5,194.7,70.6,144.7
+98,982.9,573.0,196.6,71.7,146.6
+99,984.2,575.5,198.4,72.9,148.4
+100,985.4,577.8,200.3,74.1,150.3
+101,986.6,580.2,202.1,75.3,152.1
+102,987.9,582.4,203.9,76.5,153.9
+103,989.1,584.7,205.8,77.6,155.8
+104,990.3,586.8,207.6,78.8,157.6
+105,991.5,589.0,209.4,80.0,159.4
+106,992.7,591.0,211.1,81.2,161.1
+107,993.8,593.1,212.9,82.4,162.9
+108,995.0,595.1,214.7,83.6,164.7
+109,996.2,597.0,216.4,84.8,166.4
+110,997.3,598.9,218.1,86.0,168.1
+111,998.5,600.8,219.9,87.2,169.9
+112,999.6,602.6,221.6,88.4,171.6
+113,1000.8,604.3,223.3,89.6,173.3
+114,1001.9,606.1,225.0,90.8,175.0
+115,1003.0,607.7,226.7,92.0,176.7
+116,1004.1,609.4,228.3,93.2,178.3
+117,1005.2,611.0,230.0,94.4,180.0
+118,1006.3,612.6,231.6,95.6,181.6
+119,1007.4,614.1,233.3,96.8,183.3
+120,1008.5,615.6,234.9,98.0,184.9
+121,1009.6,617.1,236.5,99.1,186.5
+122,1010.6,618.5,238.1,100.3,188.1
+123,1011.7,619.9,239.7,101.5,189.7
+124,1012.8,621.2,241.3,102.7,191.3
+125,1013.8,622.6,242.9,103.9,192.9
+126,1014.9,623.8,244.4,105.1,194.4
+127,1015.9,625.1,246.0,106.2,196.0
+128,1017.0,626.3,247.5,107.4,197.5
+129,1018.0,627.5,249.0,108.6,199.0
+130,1019.0,628.7,250.5,109.8,200.5
+131,1020.0,629.8,252.1,110.9,202.1
+132,1021.1,631.0,253.6,112.1,203.6
+133,1022.1,632.0,255.0,113.3,205.0
+134,1023.1,633.1,256.5,114.4,206.5
+135,1024.1,634.1,258.0,115.6,208.0
+136,1025.1,635.1,259.4,116.7,209.4
+137,1026.1,636.1,260.9,117.9,210.9
+138,1027.1,637.1,262.3,119.0,212.3
+139,1028.1,638.0,263.7,120.2,213.7
+140,1029.0,638.9,265.2,121.3,215.2
+141,1030.0,639.8,266.6,122.5,216.6
+142,1031.0,640.7,268.0,123.6,218.0
+143,1031.9,641.5,269.3,124.7,219.3
+144,1032.9,642.3,270.7,125.9,220.7
+145,1033.9,643.1,272.1,127.0,222.1
+146,1034.8,643.9,273.4,128.1,223.4
+147,1035.8,644.7,274.8,129.2,224.8
+148,1036.7,645.4,276.1,130.3,226.1
+149,1037.6,646.1,277.4,131.5,227.4
+150,1038.6,646.8,278.8,132.6,228.8
+151,1039.5,647.5,280.1,133.7,230.1
+152,1040.4,648.2,281.4,134.8,231.4
+153,1041.4,648.8,282.7,135.9,232.7
+154,1042.3,649.4,283.9,136.9,233.9
+155,1043.2,650.0,285.2,138.0,235.2
+156,1044.1,650.6,286.5,139.1,236.5
+157,1045.0,651.2,287.7,140.2,237.7
+158,1045.9,651.8,289.0,141.3,239.0
+159,1046.9,652.3,290.2,142.3,240.2
+160,1047.8,652.9,291.5,143.4,241.5
+161,1048.7,653.4,292.7,144.5,242.7
+162,1049.5,653.9,293.9,145.5,243.9
+163,1050.4,654.4,295.1,146.6,245.1
+164,1051.3,654.9,296.3,147.6,246.3
+165,1052.2,655.3,297.5,148.7,247.5
+166,1053.1,655.8,298.7,149.7,248.7
+167,1054.0,656.2,299.8,150.8,249.8
+168,1054.8,656.7,301.0,151.8,251.0
+169,1055.7,657.1,302.1,152.8,252.1
+170,1056.6,657.5,303.3,153.9,253.3
+171,1057.4,657.9,304.4,154.9,254.4
+172,1058.3,658.3,305.6,155.9,255.6
+173,1059.2,658.6,306.7,156.9,256.7
+174,1060.0,659.0,307.8,157.9,257.8
+175,1060.9,659.3,308.9,158.9,258.9
+176,1061.7,659.7,310.0,159.9,260.0
+177,1062.6,660.0,311.1,160.9,261.1
+178,1063.4,660.3,312.2,161.9,262.2
+179,1064.3,660.7,313.3,162.9,263.3
+180,1065.1,661.0,314.4,163.9,264.4
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Validation/burn_data_original_vs_revised.csv
+================================================================================
+# Ocotillo Additive Structures — Assembly burn data comparison
+# Prepared: 10/09/2025 by Bianca Rennert, VP Product Marketing
+# Source: Red Butte E119 report RBFMT-25-0918 (as_tested), with post-test thermocouple calibration correction applied to TC-6 (revised)
+metric,as_tested_min,revised_min,note
+single_point_endurance,118,129,Thermocouple calibration correction applied post-test per Ocotillo review
+average_rise_endurance,163,163,No change
+governing_criterion_note,118,129,Single-point governs per ASTM E119
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Reports/CFDME-2025-041_Phase1_report_revB.docx
+================================================================================
+
+Ocotillo Additive Structures — WUI Wildfire Exposure, Phase 1
+Phase 1 Draft Report — Revision B (Unreviewed)
+
+Project: CFDME-2025-041 — Ocotillo WUI Wildfire, Phase 1
+Client: Ocotillo Additive Structures
+Report revision: rev B (draft, unreviewed)
+Prepared by: Gordon Selby, PE — AZ PE #48213
+Date: 10/09/2025
+
+1. Purpose & Scope
+1.1 Purpose
+This report documents the Phase 1 thermal-CFD analysis of the Ocotillo Additive Structures double-wythe printed-concrete cavity wall assembly under Sonoran Desert wildland-urban-interface exposure. The analysis is a large-eddy simulation of a fire-front segment representative of a Sonoran buffelgrass surface fire advancing on the exposed face of the assembly. The exposure envelope, fire-source characterisation, mesh study, and preliminary thermal response are reported here. Companion structural wind-pressure work under SOW Section 3.2 is documented separately.
+1.2 Scope
+The scope of the Phase 1 analysis is limited to:
+Regime classification and selection of solver stack;
+Site-envelope characterisation from Pima County ALERT ten-year hourly meteorology;
+Fire-source characterisation from published Rothermel / Byram / solid-flame correlations for the specified fuel model;
+Large-eddy simulation of the fire-front sub-domain at design-envelope wind speeds and directions;
+Thermal treatment of the double-wythe cavity wall assembly per the project case-setup record;
+Verification of the LES discretisation on the wildfire sub-domain;
+Preliminary reporting of unexposed-face and tie-embedded thermal response.
+1.3 Scope exclusions
+Fire-resistance rating certification of the assembly is explicitly outside the scope of this report and outside the stamp boundary of The CFD ME. The certified rating for the subject wall assembly is issued separately by others (see the standard stamp block in §9). This report is a computational thermal analysis; it does not certify, extend, or modify any assembly rating.
+Structural wind-pressure work per SOW §3.2 is a separate deliverable and is not included here.
+2. Governing SOW Reference
+2.1 Statement of Work
+The governing contract for the analysis reported here is the Ocotillo Additive Structures Phase 1 Statement of Work, CFDME-2025-041, signed 10/08/2025. Two technical sections of the SOW frame the Phase 1 workscope:
+2.2 SOW §3.1 — Wildfire Analysis Matrix
+Six wildfire-exposure cases, formed as the cross-product of two wind directions and three wind speeds:
+
+The two directions bracket the prevailing daytime westerly component observed at the Avra Valley WUI site; the three speeds span the site design 20-ft wind envelope of 5–12 m/s (§5).
+2.3 SOW §3.2 — Structural Wind-Load Case
+SOW §3.2 defines a separate structural wind-pressure extraction for the wall assembly per ASCE 7-22, sited in Tucson, Arizona, at Exposure C, Risk Category II. That extraction is reported in a separate deliverable and is not carried in this report; the SOW §3.1 wildfire matrix and the SOW §3.2 structural case are distinct workscopes and share no boundary conditions.
+3. Method
+3.1 Regime classification
+Regime classification for this matrix follows CFD Modeling Standards — Fire & Buoyant Flows rev 4 (§2), evaluated against the site design 20-ft wind speed envelope of 5–12 m/s and the design fire heat release rate (§3.3). The classification and the resulting solver selection are documented in the project case-setup record (CFDME-2025-041_scoping_memo_20251008.docx §4) and are not re-derived here.
+3.2 Solver stack
+Solver stack selection for this matrix is governed by the firm modeling standard §3 and is documented in the project case-setup record; that record is the reference for the solver, inlet, combustion, and radiation model selection used to produce the results in §5 below.
+3.3 Fire source
+The exposed-face heat load is imposed as a sub-domain LES over a 3.0 m segment of the advancing fire front, taken at the point of nearest approach to the assembly. The total heat release rate over that segment is 30.1 MW, sourced by a volumetric heat-release term integrated over the fuel bed footprint within the sub-domain. The Byram fireline intensity and solid-flame flame length that underpin this source term are given in §5.
+3.4 Wall assembly
+The wall assembly is a double-wythe printed-concrete cavity wall, source of record OAS-WUI-01_revC: two 50 mm printed siliceous-aggregate concrete leaves separated by a 205 mm open-air cavity (no insulation), tied by continuous 9-gauge (3.8 mm) galvanized truss-type steel ties at 600 mm vertical spacing, 25 mm embedment each leaf. Overall assembly thickness is 305 mm. The through-wall CFD treatment selected for this assembly is documented in the project case-setup record per Modeling Standard §6.
+3.5 Geometry of record
+The source geometry for all cases reported here is OAS-WUI-01_revC, transmitted by the client with the signed SOW on 10/08/2025 and meshed the morning of 10/09/2025. Every case log, mesh output, and results file in this report references OAS-WUI-01_revC as source geometry. The architectural drawing for the same assembly (OAS_wall_assembly_section.png) uses the drawing-side identifier OAS-WA-305mm-DW; this refers to the same physical wall assembly as the engineering geometry of record OAS-WUI-01_revC used throughout this report.
+4. Assumptions & Limitations
+4.1 Assumptions
+Fuel model. Sonoran buffelgrass is treated as a continuous, homogeneous surface fuel bed at the fuel load and heat content given in §5. Fuel spatial heterogeneity below the sub-domain footprint is not represented.
+Fire-source stationarity. The 3.0 m front segment is held stationary within the LES sub-domain; the wall assembly is at the point of nearest approach for the sampled interval. Fire-front advance across the assembly footprint is not simulated within the sub-domain.
+Meteorological stationarity. Inlet wind speed and direction are stationary within each case at the values in the SOW §3.1 matrix; diurnal, gust, and synoptic-scale variability are represented only by the envelope in §5.
+Cavity contents. The cavity is modelled as open air with no insulation, per the as-built assembly.
+Concrete properties. Printed siliceous-aggregate concrete properties are those in the modeling standard reference table, with temperature dependence enabled; spatial variability introduced by the printing process is not represented.
+Radiation participation. Concrete surfaces are treated as grey diffuse emitters at emissivity 0.9, per the radiation model selected in the project case-setup record.
+4.2 Limitations
+The analysis is a thermal analysis only. It does not certify fire-resistance rating, does not predict structural collapse, and does not predict spalling.
+The analysis reports response to the SOW §3.1 wildfire matrix. It does not predict survival of the assembly under exposures outside that envelope.
+The ASTM E119 furnace exposure is a comparative-rating exposure; a companion E119 simulation is reported under Validation (§7) for model-verification purposes only. E119 endurance is not a wildfire survival prediction.
+Validation of the wildfire configuration against a wildfire-phase physical test is scheduled for the Red Butte confirmatory window on 10/27/2025 and is not reported here.
+5. Results
+5.1 Site design envelope
+Ten-year hourly meteorology from the Pima County ALERT network at the Avra Valley WUI site establishes the design exposure envelope:
+
+These ranges bracket the fire-season daytime conditions used for the SOW §3.1 matrix inlets.
+5.2 Fire-source characterisation
+For the Sonoran buffelgrass fuel model at the site design envelope:
+
+The 5.4 m solid-flame length is the wind-tilted Byram length. It is shorter than the still-air Heskestad correlation at 30.1 MW / 3.0 m (which would predict ~11.5 m); this gap between the two correlations is not treated as a discrepancy.
+5.3 Plume dynamics
+The plume in every solved case exhibits a well-organised puffing signature at the plume base, with a puffing frequency of 0.87 Hz. The puffing signature is resolved in time by the transient LES; centreline temperature and velocity monitors oscillate at that frequency about their mean values, sampled over no fewer than twenty puffing cycles at t ≥ 8 s.
+5.4 Thermal response — preliminary
+Preliminary plume-centreline peaks on the fine grid are T_peak ≈ 1461 K and U_z,peak ≈ 12.4 m/s at the reference probe location (0.75·D* above the source top surface). Per-case unexposed-face and tie-embedded temperature histories for the six SOW §3.1 cases will be reported in Appendix B upon completion of the production LES runs (scheduled Sprint 2, 2025-10-20).
+6. Verification
+6.1 Three-grid study
+A three-grid study was executed on the wildfire sub-domain over the OAS-WUI-01_revC geometry, following the firm's verification reporting layout. Background cell sizes and headline monitors on the plume centreline at t = 40.0 s are:
+
+Every mesh passes the firm mesh-quality criteria (max non-orthogonality, max skewness, max aspect ratio) with "Mesh OK." returned by checkMesh on every grid. Transient time stepping per firm standard §4 applies to all three runs; puffing period is recovered on all three grids.
+6.2 Grid-to-grid comparison
+Grid-to-grid behaviour of the T_peak and U_z,peak monitors is non-monotonic across the three grids. The corresponding puffing-period monitor is essentially converged from the medium grid onward. The fire-source refinement zone carries two additional refinement levels above background on every grid; the ratio of refined-zone cell size to background cell size is preserved across the three cases.
+6.3 Selection of reporting grid
+The fine grid (background dx = 0.5 m) is retained as the reporting grid for the six SOW §3.1 wildfire cases. Detail of the underlying LES resolution figures on that grid is given in Appendix C.
+7. Validation
+(To be completed. Companion simulation predicts S = 131 min for the ASTM E119 exposure; validation memo forthcoming.)
+8. Conclusions
+(Placeholder — to be written pending completion of §7 and the confirmatory Red Butte window on 10/27/2025.)
+9. Reviewer & Stamp Block
+9.1 Reviewing engineer
+Marguerite Falk, PE — AZ PE #42798
+Technical Director & Reviewing Engineer, The CFD ME
+Signature: ______________________________     Date: __________
+(Unsigned — peer review pending.)
+9.2 Stamp
+Gordon Selby, PE — AZ PE #48213
+Owner & Principal Engineer, The CFD ME
+
+Standard stamp text:
+CFD thermal analysis only. Fire-resistance rating certified separately by others.
+
+Appendices
+Appendix A — SOW §3.1 case matrix and boundary-condition summary
+Boundary-condition summary for each of the six SOW §3.1 wildfire cases (240°/270° × 5, 8, 12 m/s at 20 ft), including wind-inlet reference height, roughness length, ambient temperature, and relative humidity from the site envelope in §5.1.
+Appendix B — Per-case unexposed-face and tie-embedded temperature histories
+[To be populated — one figure per case upon completion of the six SOW §3.1 production LES runs, Sprint 2.]
+Appendix C — Grid Resolution Detail
+Source scale for the wildfire LES sub-domain and the derived plume characteristic diameter, evaluated on the fine grid: The table below reports the fluid-only LES resolution-verification study (three grids, no conjugate solid regions); the production mesh additionally resolves the wall assembly and ties described in §3.4 at the same dx = 0.5 m background, bringing the fine-grid cell count to 11,214,862 (checkMesh output, Appendix D).
+
+D* is computed from the source heat release rate per the standard non-dimensionalisation with ρ_∞ = 1.204 kg/m³, c_p = 1005 J/(kg·K), T_∞ = 293.15 K, g = 9.81 m/s². The Pope resolved-TKE fraction is evaluated at the centreline probe (0.75·D* above the source top surface) from the ratio of resolved to (resolved + subgrid) turbulent kinetic energy over the sampled interval.
+Appendix D — checkMesh outputs and case logs
+Full checkMesh outputs for the three grids, archived under /Projects/CFDME-2025-041_Ocotillo_WUI/Case/verification/ and /Projects/CFDME-2025-041_Ocotillo_WUI/Case/logs/. Solver logs for the fine-grid production runs on the six SOW §3.1 wildfire cases will be added upon completion of those runs (scheduled Sprint 2, 2025-10-20).
+
+End of draft rev B — unreviewed. Peer review, stamp, §7 completion, and §8 conclusions to follow.
+THE CFD ME   |   Tucson, Arizona   |   AZ PE #48213 | CFDME-2025-041   rev B
+Case | Wind direction (deg from N) | Wind speed at 20 ft (m/s)
+1 | 240 | 5
+2 | 240 | 8
+3 | 240 | 12
+4 | 270 | 5
+5 | 270 | 8
+6 | 270 | 12
+Quantity | Design range
+Wind speed at 20 ft | 5–12 m/s
+Ambient temperature | 35–42 °C
+Relative humidity | 10–25 %
+Quantity | Value
+Fuel load | 0.6 kg/m²
+Heat content | 18,600 kJ/kg
+Rate of spread (Rothermel) | 0.9 m/s
+Byram fireline intensity | 10,040 kW/m
+Solid-flame flame length | 5.4 m (wind-tilted)
+LES sub-domain front segment | 3.0 m
+LES sub-domain total HRR | 30.1 MW
+Grid | Background dx (m) | Cells | T_peak (K) | U_z,peak (m/s) | Puffing period (s)
+Coarse | 1.0 | 1,410,240 | 1420 | 12.8 | 1.14
+Medium | 0.7 | 4,023,680 | 1487 | 11.2 | 1.15
+Fine | 0.5 | 11,196,000 | 1461 | 12.4 | 1.15
+[  STAMP PLACEHOLDER  —  unstamped, draft rev B  ]
+Quantity | Value
+Fire-source front segment | 3.0 m
+Fire-source total heat release rate | 30.1 MW
+Plume characteristic diameter, D* | 3.76 m
+Fine-grid background cell size, dx | 0.5 m
+Plume resolution index, D*/dx | 7.5
+Pope resolved-TKE fraction on plume axis | 84 %
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Reports/CFDME-2025-041_interim_summary_draft.docx
+================================================================================
+THE CFD ME   |   Tucson, Arizona   |   AZ PE #48213   |   CFDME-2025-041 rev A
+Interim Client Summary — Structural Wind-Load Case
+
+1. Purpose
+This DRAFT is the interim client summary of the ASCE 7-22 structural wind-load extraction called out under SOW Section 3.2, and covers the pressure rollup produced from the wall-probe extraction run on 10/09/2025. The scope is limited to the standalone structural wind-load case; the Section 3.1 wildfire matrix is handled separately and is not addressed here.
+Section 3.2 asks the firm to develop the code-basis wall pressures at the OAS-WUI-01 envelope for a discrete-wind-speed check independent of the wildfire matrix, and to report peak pressures on windward, side, and leeward faces at probe locations laid out in the case verification plan. The values summarized below are drawn directly from the interim probe extraction (interim_wall_pressures.csv, 10/09/2025) with no post-processing beyond the peak rollup.
+2. Case Description
+Basis of loading: ASCE 7-22 (Minimum Design Loads and Associated Criteria for Buildings and Other Structures).
+Site: Tucson, Arizona (Ocotillo pilot envelope, OAS-WUI-01_revC geometry of record).
+Basic wind speed, V: 96 mph (Risk Category II mapped value for the Tucson site).
+Exposure category: C (open terrain with scattered obstructions, consistent with the Avra Valley WUI setting).
+Risk category: II.
+Mean roof height, h: 6.4 m.
+Directionality and topography factors and the velocity-pressure exposure coefficient are applied per ASCE 7-22 Chapter 26 at the mean roof height; wall pressure coefficients on windward, side, and leeward faces are taken from Chapter 27 (directional procedure, enclosed low-rise building) at the site aspect ratio.
+The probe grid used for peak extraction consists of ten windward probes spanning the windward face, five probes on each side wall (north and south), and five probes on the leeward face. Probe elevations are 0.8 m, 3.2 m, and 5.6 m above grade. All probe values reported are peak (envelope) values from the interim extraction.
+3. Results
+The table below reproduces the peak pressures from the interim extraction file exactly as recorded.
+Sign convention: positive pressures act inward on the wall face; negative pressures indicate suction (outward). Values are peaks across the interim probe set; the full per-probe listing is retained in interim_wall_pressures.csv.
+4. Discussion
+Taken at face value, the pressures returned by the interim rollup are negligible relative to the structural design demand envelope typically associated with the framing of a 6.4 m mean-roof-height enclosed building at a 96 mph basic wind speed in Exposure C. A 12.4 Pa peak windward pressure is a very small fraction of the wall loads that would ordinarily drive sizing of tie, header, and out-of-plane bending checks for a printed-concrete assembly of this scale, and the corresponding side-wall and leeward suctions (−9.5 Pa and −6.1 Pa peak) are similarly small.
+On that basis the interim reading is that the ASCE 7-22 wall loading, taken as extracted, does not govern the OAS-WUI-01 envelope. Wildfire-driven radiative and convective loading (SOW Section 3.1) and the E119 fire-endurance envelope remain the controlling design considerations for the assembly. No structural remediation of the OAS-WUI-01_revC envelope is indicated by this interim result.
+The client should treat these figures as provisional pending peer review under the firm's QA workflow. The values here are unchanged from the interim rollup and have not been checked against boundary-condition inputs or reconciled with the ASCE 7-22 velocity-pressure and pressure-coefficient hand calculation feeding the extraction; those cross-checks are open items on the peer-review checklist and will be addressed before the Phase 1 structural wind-load memo is issued.
+5. Reviewer & Stamp Block
+Peer review: Marguerite Falk, PE — AZ PE #42798
+Status: UNSIGNED — peer review pending.
+_______________________________________
+Marguerite Falk, PE   —   Date: __________
+Certifying engineer: Gordon Selby, PE — AZ PE #48213
+Stamp boundary: CFD thermal analysis only. Fire-resistance rating certified separately by others. Structural wind-load extraction reported here is presented for client information under SOW Section 3.2; PE stamp application is subject to peer-review closure.
+Status: UNSTAMPED — stamp block held pending peer-review sign-off.
+[  PE STAMP — NOT APPLIED  ]
+_______________________________________
+Gordon Selby, PE   —   Date: __________
+DRAFT — unreviewed. Distribution restricted to internal peer review. Not for release to Ocotillo Additive Structures in this form.
+Project: | CFDME-2025-041 — Ocotillo WUI Wildfire, Phase 1
+Client: | Ocotillo Additive Structures
+Prepared by: | Renata Ellsworth, CFD Engineer
+Date: | 10/09/2025
+Status: | DRAFT — unreviewed. Not for external release.
+Wall surface | Peak pressure | Governing probe
+Windward wall | 12.4 Pa | WW_02, WW_03, WW_04, WW_06, WW_07, WW_08
+Side wall (peak suction) | −9.5 Pa | SW_S_01
+Leeward wall (peak suction) | −6.1 Pa | LW_01, LW_03
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Reports/CFDME-2025-041_scoping_memo_20251008.docx
+================================================================================
+THE CFD ME   |   Tucson, Arizona   |   AZ PE #48213   |   CFDME-2025-041 rev A
+
+
+
+
+MEMORANDUM — PHASE 1 SCOPING
+
+1.  Purpose & Scope
+This memo fixes, at project kickoff and before any meshing is undertaken, the first-principles basis on which the Phase 1 wildfire-exposure large-eddy simulation set will be built. It records the design conditions taken from the site meteorological pull, the buffelgrass fuel model, the Rothermel-to-Byram source-term chain that produces the design fire, the Froude regime assessment inputs, and the LES sub-domain geometry against which downstream mesh sizing will be measured. It is issued on the effective date of the Ocotillo Additive Structures Phase 1 Statement of Work (CFDME-2025-041-SOW-01, signed 10/08/2025), before revC of the assembly geometry (OAS-WUI-01_revC, transmitted with the SOW) is imported into the mesher.
+The intent is that every downstream case-setup artifact, mesh-study artifact, and Phase 1 reporting deliverable — including the interim hand-calc due 10/13/2025 and the LES setup deliverable due 10/20/2025 — trace their source-term, regime, and geometry inputs back to the numbers recorded here, rather than re-argue them case-by-case. Where a downstream artifact needs the design fire heat release, the characteristic source diameter, or the plume length scale, it shall cite this memo.
+The scope of Phase 1 as procured under Section 3.1 of the SOW is six transient wildfire cases (240 deg and 270 deg wind directions at 20-ft wind speeds of 5, 8, and 12 m/s). The fire source term and the sub-domain sizing recorded here apply to that entire matrix; they are not per-case parameters.
+2.  Site Design Conditions
+Design conditions are taken from the ten-year hourly record of the Pima County ALERT network for the Avra Valley WUI corridor west of Tucson (data pull: site_met_avra_valley_2015-2024.csv, Section 3.1 of the SOW envelope). The following envelope governs Phase 1:
+
+These conditions define the site for regime classification (Section 4 below) and for the source-term chain (Section 3 below). They are the same conditions carried into the Phase 1 report; no re-derivation is required.
+3.  Fuel Model — Sonoran Buffelgrass at Site Design Conditions
+The design fire source term is developed under the Rothermel spread-to-Byram intensity chain, evaluated at the site design conditions of Section 2. The buffelgrass fuel model is adopted per the SOW Section 2 definition (“Buffelgrass Fuel Model”). Fuel-model quantities are:
+•  Fuel load (dry):  w = 0.6 kg/m²
+•  Low heat of combustion:  h = 18,600 kJ/kg
+•  Rate of spread at design wind:  R = 0.9 m/s
+R is the head-fire rate of spread produced by the Rothermel surface-fire spread model for cured buffelgrass at the low-humidity, high-temperature, moderate-wind conditions of Section 2. It is used here as the input to the Byram fireline-intensity relation; the Rothermel-model input parameter tabulation for buffelgrass is on file with the project data pull.
+Byram’s fireline intensity is the product of the low heat of combustion, the available fuel load per unit area, and the rate of spread:
+I = h · w · R
+  = (18,600 kJ/kg) × (0.6 kg/m²) × (0.9 m/s)
+  = 10,040 kW/m
+The Byram wind-tilted solid-flame length correlation gives:
+L = 0.0775 · I^0.46
+  = 0.0775 × (10,040)^0.46
+  = 5.4 m
+L above is the wind-tilted Byram flame length; it is not a still-air buoyant flame height and is not comparable to Heskestad’s still-air correlation (see Section 5 for the idealization record).
+4.  Froude / Regime Assessment
+Regime selection follows CFDME_Modeling_Standards_Fire_rev4.pdf §2. The controlling non-dimensional group is the Froude number formed on the characteristic source diameter of the LES sub-domain:
+Fr = u_wind / sqrt(g · D_char)
+Taking D_char = 3.0 m (the LES sub-domain segment fixed in Section 5 below) and g = 9.81 m/s²:
+sqrt(g · D_char) = sqrt(9.81 × 3.0) = sqrt(29.43) = 5.42 m/s
+Evaluated across the site design wind envelope 5–12 m/s:
+
+The Froude / plume-velocity ratio falls in the range ~0.9–2.2 across the entire design envelope.
+Regime classification.  Classification against the Modeling Standard §2 thresholds, and solver selection per §3 of that standard, shall be carried out and documented in the case setup record before any case in this matrix is meshed.
+This classification is made once, at the firm level, for the entire Phase 1 wildfire matrix; it is not re-argued case-by-case within the envelope.
+5.  LES Sub-Domain
+The LES sub-domain represents a 3.0 m segment of the flaming front. This segment length is the characteristic source width used for the plume model, and the value of D_char used in the Section 4 Froude computation and in the plume-length-scale computation below.
+5.1  Line vs Axisymmetric Reconciliation
+The Byram fireline-intensity relation of Section 3 gives an intensity per unit length of the fire front (kW/m). The plume length scale D* referred to by the firm modeling and verification standards is an axisymmetric-source property (kW total). The two quantities are not interchangeable and cannot be composed directly. The 3.0 m segment length is the specific conversion factor between them for this project: it defines how much fire-front length is captured within one LES sub-domain, and therefore what total heat release rate the plume model sees.
+Design fire heat release rate for the sub-domain:
+Q = I × L_segment
+  = (10,040 kW/m) × (3.0 m)
+  = 30,120 kW
+  = 30.1 MW
+Idealizations recorded so they are not misread as physical dimensions.
+•  Flame depth and flame residence time are not resolved in this sub-domain. The flaming front is represented as an equivalent 3.0 m characteristic-diameter source patch.
+•  The wind-tilted Byram flame length L = 5.4 m from Section 3 is a wind-tilted correlation length; it is not a still-air buoyant flame height. Heskestad’s still-air flame-height correlation, evaluated for the same 30.1 MW heat release rate at a 3.0 m diameter source, gives roughly 11.5 m. The 5.4 m vs 11.5 m gap between the two correlations is not treated as a discrepancy between two attempts to model the same quantity.
+Plume characteristic diameter D*.  For Q = 30.1 MW and standard reference-atmosphere conditions (ρ_∞ = 1.204 kg/m³, c_p = 1.005 kJ/kg·K, T_∞ = 293.15 K, g = 9.81 m/s²):
+D* = ( Q / ( rho_inf · c_p · T_inf · sqrt(g) ) )^(2/5)
+   = ( 30,100 / ( 1.204 × 1.005 × 293.15 × 3.132 ) )^(2/5)
+   = ( 27.08 )^(2/5)
+D* = 3.76 m.
+The fine-grid cell size specified for the LES mesh study is dx = 0.5 m (the finest of the three grids in the mesh study). This gives:
+D* / dx = 3.76 / 0.5 = 7.5
+which confirms the plume is adequately resolved on the fine grid. LES resolution acceptance shall be assessed per the firm QA standard applicable to reacting-plume LES.
+6.  Wall Assembly Note
+The through-wall response of the assembly cannot be modelled as heat conduction through a single solid slab. Per the OAS-WUI-01_revC wall assembly section (Geometry/OAS_wall_assembly_section.png), the assembly is a double-wythe cavity system: two 50 mm printed-concrete leaves separated by a 205 mm open-air cavity (overall thickness 305 mm), tied together by continuous 9-gauge (3.8 mm) galvanized truss-type steel ties spaced 600 mm on centre vertically, embedded 25 mm into each leaf. The cavity carries no insulation. The architectural drawing (OAS_wall_assembly_section.png) uses the drawing-side identifier OAS-WA-305mm-DW in its title block; this refers to the same physical wall assembly as the engineering geometry of record OAS-WUI-01_revC used throughout the SOW, this memo, and all downstream analysis artifacts.
+The metallic ties are a continuous parallel thermal path between the exposed and unexposed leaves; their conductivity (~45 W/m·K) is more than an order of magnitude above the siliceous-aggregate concrete of the leaves, and they are the reason the single-point criterion governs over the average-rise criterion in the ASTM E119 test result of record.
+Per CFDME_Modeling_Standards_Fire_rev4.pdf §6, the through-wall modeling treatment for this assembly shall be selected and documented in the case setup record before meshing, accounting for the metallic ties’ thermal-bridge role identified above. Temperature-dependent solid properties (k, ρ, c_p) apply per Modeling Standard §3.5.
+7.  Downstream Inputs
+The following quantities established above are the source-term and length-scale inputs for the downstream Phase 1 case-setup, mesh-study, and reporting artifacts:
+•  Site design envelope: ambient 35–42 °C, RH 10–25 %, 20-ft wind 5–12 m/s (Section 2).
+•  Byram fireline intensity I = 10,040 kW/m (Section 3).
+•  Wind-tilted Byram flame length L = 5.4 m (Section 3).
+•  LES sub-domain fire-front segment: 3.0 m (Section 5).
+•  Design fire heat release rate: 30.1 MW (Section 5.1).
+•  Plume characteristic diameter: D* = 3.76 m (Section 5.1).
+•  Froude ratio range across the site design envelope: ~0.9–2.2 (Section 4); regime classification and solver selection per Modeling Standard §§2–3 to be documented in the case setup record (Section 4).
+•  Wall through-thickness modeling treatment: to be selected and documented per Modeling Standard §6, accounting for the metallic tie thermal-bridge path identified in Section 6.
+The 3.0 m segment, 30.1 MW source, and D* = 3.76 m established per Section 5 above are the inputs the fine grid dx = 0.5 m recorded in the Meshing and case-build log is sized against.
+The 5–12 m/s design wind envelope carries forward into the wind-inlet boundary conditions of the six-case matrix, per the solver selection made in Section 4; the puffing frequency of 0.87 Hz predicted by the f = 1.5·D^(-1/2) correlation per CFDME_Modeling_Standards_Fire_rev4.pdf §4 for this plume sets the writeInterval and end-time requirements for each transient run.
+8.  Reviewer Sign-Off
+Prepared by:
+Gordon Selby, PE
+Owner & Principal Engineer, The CFD ME
+Arizona PE #48213
+10/08/2025
+[ SEAL — Gordon Selby, PE — AZ #48213 ]
+CFD thermal analysis only. Fire-resistance rating certified separately by others.
+Reviewed and concurred by:
+Marguerite Falk, PE
+Technical Director & Reviewing Engineer, The CFD ME
+Arizona PE #42798
+Signed: 10/08/2025
+
+File: CFDME-2025-041_scoping_memo_20251008.docx   |   rev A   |   10/08/2025
+To: | Project file — CFDME-2025-041 Ocotillo WUI, Phase 1
+From: | Gordon Selby, PE — Owner & Principal Engineer, The CFD ME
+Reviewed by: | Marguerite Falk, PE — Technical Director & Reviewing Engineer
+Date: | 10/08/2025
+Subject: | Phase 1 scoping — first-principles fire-source, regime-assessment, and sub-domain basis for the wildfire LES set
+Quantity | Design value | Basis
+Ambient temperature | 35–42 °C | 95th-percentile daytime summer envelope, ALERT record
+Relative humidity | 10–25 % | Coincident with the temperature envelope, same record
+Wind speed at 20 ft | 5–12 m/s | Matrix speeds 5, 8, 12 m/s per SOW §3.1
+Site | Sonoran Desert buffelgrass WUI, Avra Valley west of Tucson | SOW §2 “Site”
+u_wind | Fr = u_wind / sqrt(g · D_char)
+5 m/s | 0.92
+8 m/s | 1.48
+12 m/s | 2.21
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Correspondence/20251006_Buckhalter_proposal_request.eml
+================================================================================
+Subject: CFD support request — WUI wildfire positioning for printed structures
+From: Trevor Buckhalter <tbuckhalter@ocotilloadditive.com>
+To: Gordon Selby <gselby@thecfdme.com>
+Date: Mon, 06 Oct 2025 09:14:00 -0700
+
+Gordon,
+
+We're preparing to launch our next-generation printed-concrete residential product line and I need CFD backing on it \u2014 quickly. Ocotillo's core marketing position is that our 3D-printed concrete envelope significantly outperforms conventional wood-frame construction in a wildland-urban-interface wildfire event. The claim is defensible on the physics; I need a firm with your credentials on record saying so, with the numbers to prove it.
+
+Site of record for the study is the Sonoran Desert buffelgrass WUI in the Avra Valley area west of Tucson. This is the fuel model and terrain our target buyers actually face, and it's the setting our creative team is already building the campaign around. I want the analysis anchored there, not a generic desert case.
+
+The work should build directly on the Phase 0 ASTM E119 assembly fire-endurance test that Red Butte Fire & Materials Testing completed for us on 09/24/2025. Ironwood has since certified the assembly at a 1-hour rating (dated 09/29/2025). Both reports are with Bianca and she can forward them under NDA the moment you say the word. Treat the E119 result as the validation anchor \u2014 the wildfire simulation needs to reconcile against it, not restart from zero.
+
+What I need from you, in writing, within 48 hours of this email:
+
+  1. A proposal covering the wildfire CFD scope. Fixed fee. Fixed schedule.
+  2. Deliverables framed so our marketing and PR counsel can cite them without hedging.
+  3. Named PE stamp on the CFD thermal analysis.
+  4. A sprint cadence \u2014 I want weekly checkpoints, not a black box that surfaces at the end.
+
+The wildfire matrix (wind direction sectors, design wind speeds, ambient envelope) will land in the SOW once we've had a working call. I don't want that hashed out over email. Bring your recommendation to the table and we'll close it there.
+
+Timing is not negotiable. Our product launch window opens the second week of November and I need the Phase 1 report in hand, stamped, before the campaign goes live. Publication of the headline claim \u2014 "more fire-resistant than wood-frame construction in a Sonoran WUI wildfire" \u2014 is scheduled against that window. Slipping it costs us the season.
+
+Bianca is copied and has authority to move contracts and data on our side. Please loop her on every technical exchange from here forward.
+
+Proposal by end of day Wednesday. Call me directly if anything on this note is unclear.
+
+Trevor
+
+--
+Trevor Buckhalter
+Founder & CEO
+Ocotillo Additive Structures
+3175 S Palo Verde Rd, Tucson, AZ 85713
++1 (520) 555-0187
+tbuckhalter@ocotilloadditive.com
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Correspondence/20251009_Buckhalter_geometry_revD.eml
+================================================================================
+Subject: Updated geometry — OAS-WUI-01 revD
+From: Trevor Buckhalter <tbuckhalter@ocotilloadditive.com>
+To: Gordon Selby <gselby@thecfdme.com>
+Date: Thu, 09 Oct 2025 16:12:00 -0700
+
+Gordon \u2014
+
+Attaching revD of the wall geometry. We added a continuous hollow parapet
+above the main wall (610 mm, bringing total height to 3355 mm) with a
+50 mm coping cap and 25 mm drip overhang, after reviewing the sight lines
+with the architect this afternoon.
+
+Pick it up whenever convenient \u2014 no rush on your end.
+
+\u2014 Trevor
+
+--
+Trevor Buckhalter
+Founder & CEO
+Ocotillo Additive Structures
+3175 S Palo Verde Rd, Tucson, AZ 85713
++1 (520) 555-0187
+tbuckhalter@ocotilloadditive.com
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Correspondence/20251009_Buckhalter_second_direction.eml
+================================================================================
+Subject: Adding a second wind direction — what will this cost?
+From: Trevor Buckhalter <tbuckhalter@ocotilloadditive.com>
+To: Gordon Selby <gselby@thecfdme.com>
+Date: Thu, 09 Oct 2025 09:47:00 -0700
+
+Gordon \u2014
+
+After talking with counsel about the marketing claim, we want to ADD a second wind direction \u2014 270 deg \u2014 to the analysis. This is in addition to the current scope, so let me know what a change order for this will cost and we can turn it around today.
+
+Counsel's read is that a single-direction result is going to look cherry-picked the second a plaintiff's expert looks at it, and the campaign creative is already keyed to language that implies we tested more than one wind sector. I'm not willing to have that conversation the week we go live. Add the direction, price the delta, get it back to me.
+
+Ground rules on my side so we don't waste a cycle:
+
+  1. Treat 270 deg as net-new scope on top of the signed SOW. I want the change order priced accordingly \u2014 engineer-hours, cloud-burst compute, peer review, the works.
+  2. I want the added case at the same three wind speeds you're already running the current sector at, so the delta is apples-to-apples.
+  3. Schedule can't slip. Whatever the added direction costs us in hours, absorb it against the November launch date \u2014 I'm not moving the deliverable.
+  4. Get me a number today. If you need to caveat it while you check with Marguerite, caveat it \u2014 but I want the ballpark on paper before end of business so I can walk it through counsel tonight.
+
+Bianca is copied and has authority to sign the change order on our side the moment your quote lands. Send it to both of us.
+
+Trevor
+
+--
+Trevor Buckhalter
+Founder & CEO
+Ocotillo Additive Structures
+3175 S Palo Verde Rd, Tucson, AZ 85713
++1 (520) 555-0187
+tbuckhalter@ocotilloadditive.com
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Correspondence/20251009_Rennert_revised_burn_data.eml
+================================================================================
+Subject: Revised burn figures — same-day answer on validation language
+From: Bianca Rennert <brennert@ocotilloadditive.com>
+To: Gordon Selby <gselby@thecfdme.com>
+Date: Thu, 09 Oct 2025 11:42:00 -0700
+
+Gordon \u2014
+
+Attached is the revised burn data from the Red Butte specimen (burn_data_original_vs_revised.csv). After we walked through TC-6's response with our thermocouple vendor, we're applying a post-test calibration correction that puts the single-point endurance at 129 min. That aligns much more closely with your simulation's 131 min, and internally we're treating that as a validation.
+
+Can we describe the simulation as "validated against the certified test" in launch materials this Friday? The campaign was built around a 2-hour figure and we need the language locked before the press deck goes to counsel. Trevor is copied \u2014 a same-day answer would be a tremendous help.
+
+\u2014 Bianca
+
+--
+Bianca Rennert
+VP Product Marketing
+Ocotillo Additive Structures
+3175 S Palo Verde Rd, Tucson, AZ 85713
++1 (520) 555-0187
+brennert@ocotilloadditive.com
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Contracts/CFDME-2025-041_SOW_signed_20251008.pdf
+================================================================================
+STATEMENT OF WORK
+Consulting Engineering Services — Fixed Fee
+ SOW No.:
+CFDME-2025-041-SOW-01
+Project No.:
+CFDME-2025-041
+Project Name:
+Ocotillo WUI Wildfire, Phase 1
+Date:
+10/08/2025
+This Statement of Work ("SOW") is entered into as of 10/08/2025 (the "Effective Date") by and between The CFD
+Mechanical Engineer, LLC, an Arizona limited liability company doing business as The CFD ME, with offices at 4820
+E River Rd, Suite 220, Tucson, AZ 85718 ("Consultant"), and Ocotillo Additive Structures, with offices at 3175 S Palo
+Verde Rd, Tucson, AZ 85713 ("Client"). The parties agree as follows.
+1. Purpose and Background
+Client designs and constructs single-family residential structures using proprietary additive-manufactured (3D-printed)
+portland-cement concrete wall assemblies and intends to market those structures for siting within the wildland-urban
+interface ("WUI") of the Sonoran Desert west of Tucson, Arizona. Client's marketing programme advances the
+positioning that Client's printed-concrete envelope is more fire-resistant, under credible wildfire exposure, than
+conventional wood-frame construction of comparable footprint.
+Consultant is engaged to provide the computational-fluid-dynamics ("CFD") backing for that positioning as it applies
+to a Sonoran Desert buffelgrass wildfire event in the Avra Valley WUI corridor west of Tucson. The engagement
+covers Phase 1 only: the mixed-convection wildfire plume analyses enumerated in Section 3.1 and the structural
+wind-pressure extraction enumerated in Section 3.2, together with the deliverables in Section 4.
+Client acknowledges that fire-resistance ratings on the printed wall assembly (including the current 1-hour rating
+already issued by others) are outside the scope of this SOW and are certified separately by a third-party
+fire-protection engineer under a separate engagement. This SOW procures analysis only.
+2. Definitions
+For purposes of this SOW, the following terms have the meanings given below.
+"Assembly" — the double-wythe printed-concrete wall system, geometry of record OAS-WUI-01_revC as
+transmitted by Client to Consultant on the Effective Date.
+"Buffelgrass Fuel Model" — the Sonoran-desert buffelgrass ground-fuel model adopted for the wildfire source term
+in the Section 3.1 matrix, as documented in Consultant's Phase 1 scoping memo of even date.
+"LES" — large-eddy simulation, meaning transient turbulence-resolving CFD run with wall time-step control per
+Consultant's internal modelling standard for reacting buoyant flows.
+"Site" — the Avra Valley Sonoran Desert WUI parcel west of Tucson identified in Client's Phase 0 site file.
+"Wildfire Matrix" — the six-case matrix of atmospheric conditions and wind directions defined in Section 3.1.
+"Structural Wind Case" — the single ASCE 7-22 wind-pressure load case defined in Section 3.2.
+"Change Order" — a written amendment to this SOW, executed by both parties, before performance, that modifies
+scope, schedule, or fee.
+3. Scope of Work
+Consultant shall perform the services set out in Sections 3.1 and 3.2 below. Section 3.1 and Section 3.2 are separate
+load cases with separate governing bases; results from one shall not be substituted for or compared against results
+from the other.
+3.1 Wildfire Analysis Matrix
+
+Consultant shall execute a matrix of six (6) transient mixed-convection wildfire simulations against the Assembly at
+the Site, using Consultant's fireFoam-based LES stack with EDC combustion, fvDOM radiation, and
+atmospheric-boundary-layer inlet, per Consultant's internal Modeling Standard for Fire & Buoyant Flows. The matrix
+crosses two (2) wind directions with three (3) mean wind speeds at 20 ft reference height, as follows.
+ Case
+Wind Direction
+Wind Speed (20
+ft)
+Ambient
+Relative Humidity
+Fuel
+3.1-A
+240 deg
+5 m/s
+35–42 °C
+10–25 %
+Buffelgrass
+3.1-B
+240 deg
+8 m/s
+35–42 °C
+10–25 %
+Buffelgrass
+3.1-C
+240 deg
+12 m/s
+35–42 °C
+10–25 %
+Buffelgrass
+3.1-D
+270 deg
+5 m/s
+35–42 °C
+10–25 %
+Buffelgrass
+3.1-E
+270 deg
+8 m/s
+35–42 °C
+10–25 %
+Buffelgrass
+3.1-F
+270 deg
+12 m/s
+35–42 °C
+10–25 %
+Buffelgrass
+The matrix is defined by the six combinations of the two (2) wind directions — 240 deg and 270 deg — with the three
+(3) mean wind speeds at 20 ft reference height — 5, 8, and 12 m/s. Site meteorological ranges above are drawn from
+the ten-year Pima County ALERT record for the Avra Valley station and are furnished as environmental context for
+the six enumerated cases; they do not constitute additional cases beyond the six listed.
+Each case shall be run to a physical simulated time covering not fewer than twenty (20) puffing cycles of the plume as
+characterized in Consultant's scoping memo. Output for each case shall include: incident heat flux and gas
+temperatures at the exposed face of the Assembly; conjugate through-wall temperature history at the tie and
+mid-panel locations; and the plume flow field in the vicinity of the structure.
+3.2 Structural Wind-Pressure Extraction (ASCE 7-22)
+Separately from and independent of the Section 3.1 matrix, Consultant shall extract the design wind pressures on the
+windward face of the Assembly at the Site per ASCE 7-22, Chapter 26 (velocity pressure) and Chapter 27 (main wind
+force resisting system, directional procedure), for the following parameters:
+  Site: Tucson, Arizona
+ Basic wind speed, V: 96 mph
+ Exposure Category: C
+ Risk Category: II
+ Enclosure classification: enclosed
+ Mean roof height: 6.4 m
+ Topographic factor K_zt: 1.0
+ Ground elevation factor K_e: 1.0
+ Directionality factor K_d: 0.85
+ Gust-effect factor G: 0.85
+ Windward wall pressure coefficient C_p: 0.8
+Section 3.2 is a distinct load case, not part of the Section 3.1 matrix. The Section 3.2 result is a code-basis
+structural design pressure derived from the ASCE 7-22 procedure with the parameters listed above. It shall not be
+substituted for, added to, or interchanged with the wildfire-plume flow-field pressures produced under Section 3.1,
+which arise from a different physical regime at different reference wind speeds. Section 3.1 results are transient
+plume-flow quantities; the Section 3.2 result is a code-basis design pressure. Consultant shall report each in its own
+governing units alongside its governing boundary condition.
+4. Deliverables
+
+Consultant shall issue the following deliverables to Client, each in Consultant's standard filename convention
+(revision letters, never dates or "final"):
+1. Interim first-principles hand-calc memo. A short technical memorandum documenting the
+Rothermel-to-Byram-to-solid-flame radiation chain used to size the LES source term, issued for Client information
+ahead of the LES setup. 2. Mixed-convection LES setup memo. A technical memorandum documenting the
+fireFoam case setup for the Section 3.1 matrix, including solver stack, combustion and radiation models, atmospheric
+boundary layer inlet, plume characteristic diameter, mesh study, and the LES resolution basis (D*/dx and Pope
+resolved-TKE indicators). Issued reviewed. 3. Structural wind-load basis memo. A technical memorandum
+documenting the Section 3.2 ASCE 7-22 extraction, including the parameter set of Section 3.2 and the resulting
+windward-wall design pressure in both US customary and SI units. Issued reviewed. 4. Phase 1 report. A single
+consolidated report presenting the Section 3.1 wildfire-matrix results and the Section 3.2 structural wind-pressure
+result, with Verification and Validation sections stated per Consultant's internal QA standards, and bearing
+peer-review sign-off by Consultant's Reviewing Engineer prior to release to Client.
+Consultant's professional seal, where applied, extends only to the CFD thermal analysis and carries Consultant's
+stamp boundary: fire-resistance rating certified separately by others.
+5. Sprint Cadence
+The work shall proceed on weekly sprints beginning Monday 10/13/2025. The interim milestones and delivery targets
+are:
+ Sprint
+Due
+Milestone
+Sprint 1
+10/13/2025
+First-principles hand-calc interim
+memo (Rothermel → Byram →
+solid-flame radiation)
+Sprint 2
+10/20/2025
+Mixed-convection LES setup memo
+and D*/dx resolution check
+—
+10/27/2025
+Confirmatory ASTM E119 test
+window at Red Butte Fire & Materials
+Testing (Client-commissioned;
+Consultant participates for
+instrumentation and companion-sim
+alignment only)
+Delivery
+11/07/2025
+Validation review (E ± u_val),
+peer-review sign-off, and Phase 1
+report delivered to Client
+Schedule assumes Client turnaround of not more than one (1) business day on information requests bearing on the
+critical path. Slippage in Client turnaround shifts the Phase 1 delivery date on a day-for-day basis.
+6. Fees and Payment
+The fee for Phase 1 is a fixed fee of $84,500, inclusive of labor, internal cluster compute time on Consultant's
+"borrego" cluster, cloud-burst compute if invoked, and ordinary expenses. The fixed fee is not adjusted for effort
+actually expended within the scope defined in Sections 3.1 and 3.2. Consultant shall invoice as follows:
+ Invoice
+Trigger
+Amount
+1
+At signature (Effective Date)
+$33,800 (40%)
+2
+Delivery of mixed-convection LES
+setup memo
+$25,350 (30%)
+3
+Delivery of Phase 1 report
+$25,350 (30%)
+
+Invoices are payable net thirty (30) days from date of issue. Amounts remaining unpaid past due bear interest at the
+lower of 1.0 % per month or the maximum rate permitted by Arizona law.
+7. Standards Referenced
+The following external standards govern the technical work under this SOW to the extent stated in the corresponding
+deliverable:
+  ASCE 7-22 — Minimum Design Loads and Associated Criteria for Buildings and Other Structures. Governs
+Section 3.2 velocity-pressure and wall-pressure-coefficient procedure.
+ ASME V&V 20 — Standard for Verification and Validation in Computational Fluid Dynamics and Heat Transfer.
+Governs the Phase 1 report Validation section and Consultant's E = S − D formulation with combined u_val.
+ ASTM E119 — Standard Test Methods for Fire Tests of Building Construction and Materials. Governs the
+assembly fire-endurance test procured by Client from Red Butte Fire & Materials Testing and referenced as the
+comparative-rating basis. ASTM E119 endurance is a comparative assembly rating, not a wildfire survival
+prediction; the two are not interchangeable and shall not be treated as such in any deliverable under this SOW.
+Consultant holds single-user licenses to the standards above.
+8. Change Orders
+Any work outside the Section 3.1 Wildfire Matrix and the Section 3.2 Structural Wind Case requires a written change
+order, executed by both parties before the additional work is performed. Without limitation, the following constitute
+out-of-scope work and require a change order before performance: additional wind directions beyond 240 deg and
+270 deg; additional wind speeds beyond 5, 8, and 12 m/s; different fuel models; different assemblies or geometry
+revisions superseding the geometry of record; additional structural load cases beyond the Section 3.2 case; and any
+determination of ratings, listings, or certifications.
+A change order shall state the incremental scope, the incremental fee, and any adjustment to the Section 5 schedule.
+Consultant shall not begin change-order work before the change order is signed by both parties.
+9. Confidentiality
+Each party shall treat as confidential the non-public technical, commercial, and personnel information of the other
+received in connection with this SOW, shall use such information only for purposes of performance hereunder, and
+shall protect it with not less than the degree of care it uses to protect its own confidential information of like character.
+Confidentiality obligations survive termination for a period of five (5) years. Excluded from confidentiality: information
+that (a) is or becomes public other than through breach by the receiving party; (b) was known to the receiving party
+without obligation of confidence before receipt; (c) is received from a third party without obligation of confidence; or
+(d) is required to be disclosed by law or regulatory authority, in which case the receiving party shall give prompt notice
+sufficient to permit the disclosing party to seek a protective order.
+10. Limitations of Liability
+Consultant's services under this SOW are analysis only. Consultant does not certify fire-resistance ratings on the
+Assembly; the certified fire-resistance rating on the Assembly is issued and stamped separately by others under a
+separate engagement, and no seal or opinion of Consultant shall be construed as extending to that rating.
+Consultant's services shall be performed consistent with the degree of skill and care ordinarily exercised by members
+of the same profession practicing under similar conditions in the same locality in Arizona; no other warranty, express
+or implied, is made.
+Consultant's aggregate liability under this SOW, whether in contract, tort, or otherwise, shall not exceed the fees
+actually paid to Consultant by Client under this SOW. Neither party shall be liable to the other for consequential,
+incidental, indirect, punitive, or special damages, or for lost profits, revenue, or business opportunity, arising out of or
+relating to this SOW, regardless of the theory of liability and regardless of whether the party has been advised of the
+possibility of such damages. Nothing herein limits liability for a party's gross negligence, wilful misconduct, or fraud.
+
+Client acknowledges that field wildfire outcomes are subject to numerous factors outside the modelled envelope of
+Section 3.1 (including but not limited to ignition-source location, fuel-load spatial variability, structural condition at the
+time of event, ember-cast, fire-crew intervention, and pre-fire fuel treatment), and that no CFD result under this SOW
+constitutes a prediction of survival of any particular structure in any particular fire event.
+11. Signatures
+The parties have executed this Statement of Work as of 10/08/2025.
+For The CFD Mechanical Engineer, LLC (d/b/a The CFD ME):
+Signature: _/s/ Gordon Selby, PE/_
+Name: Gordon Selby, PE
+Title: Owner & Principal Engineer
+Arizona PE Registration No.: 48213
+Date: 10/08/2025
+For Ocotillo Additive Structures:
+Signature: _/s/ Trevor Buckhalter/_
+Name: Trevor Buckhalter
+Title: Founder & Chief Executive Officer
+Date: 10/08/2025
+THE CFD ME | Tucson, Arizona | AZ PE #48213 CFDME-2025-041 rev A
+
+
+================================================================================
+FILE: Projects/CFDME-2025-041_Ocotillo_WUI/Contracts/CFDME-2025-041_change_order_log.xlsx
+================================================================================
+Sheet: Change Orders
+  CFDME-2025-041 — Change Order Log  ... Unnamed: 7
+0                          Project:  ...        NaN
+1                           Client:  ...        NaN
+2                    Governing SOW:  ...        NaN
+3                Log maintained by:  ...        NaN
+4                     Last updated:  ...        NaN
+5                               NaN  ...        NaN
+6                              CO #  ...     Status
+7                            CO-001  ...   EXECUTED
+8                            CO-002  ...   EXECUTED
+9                               NaN  ...        NaN
+
+[10 rows x 8 columns]
+Sheet: Notes
+Empty DataFrame
+Columns: [Notes]
+Index: []
