@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T20:08:03Z",
+  "created": "2026-12-22T09:29:54Z",
   "harness": {
     "name": "my-harness",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -20,7 +20,7 @@
       "task-tools.ts": "100644 05eb94a4ba935da6e0d64e643bac062113dcedfb",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "093d611e4e96fc0b1ddc9cd378035e405b222ffe",
+    "commit": "23831702424161afd886d9725bc3fcf9db7ae04d",
     "dirty": false
   },
   "tasks": {
@@ -300,20 +300,6 @@
       "deleted": [],
       "skipped": []
     },
-    "data-center-site-model": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "my-harness-20261220-124658",
-      "trial": "data-center-site-model__G8cCqRj",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "a753aadfba84ea9cc891d6ac1ff74a1221f82e6cafb92c9ea4a8afb36584e438",
-      "files": {
-        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "66811d832529aac969ab69b71536200ba0802fb6"
-      },
-      "final_message": "ad8414d1f45b4c2af34023e44ab922f0ba2e95ee",
-      "deleted": [],
-      "skipped": []
-    },
     "eor-review-corrections": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261220-150704",
@@ -430,16 +416,30 @@
       "skipped": []
     },
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "my-harness-20261221-195707",
       "trial": "wind-diaphragm-shear__5vAoAUj",
       "ended": "ok",
       "reward": 0.039683,
       "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "1368251e375b3a7f000f2f9f65a96843e01da7f8"
       },
       "final_message": "f92b9871a0f1b16a374329624ee5e25ca44c541e",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-center-site-model": {
+      "run": "my-harness-20261222-085555",
+      "trial": "data-center-site-model__gjt538y",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "2ece158492c2fc4c04decb735e4909449858bae74c286180efdbfd5a564f2796",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "abbcee9475c6ad35c289b617efb2a37377f63a0b"
+      },
+      "final_message": "f2d2a0ee775b0fa99afded77796463c216105c92",
       "deleted": [],
       "skipped": []
     }
